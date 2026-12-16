@@ -30,7 +30,7 @@ from datetime import date as _date
 
 # Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
 # the notice only asks the advisor to confirm current registration before repeating advice.
-CHECK_MOLECULES = ["monocrotophos", "phorate", "triazophos", "methyl parathion", "carbofuran",
+CHECK_MOLECULES = ["monocrotophos", "monocrotofos", "phorate", "phoret", "thimet", "furadan", "triazophos", "methyl parathion", "carbofuran",
                    "endosulfan", "मोनोक्रोटोफॉस", "फोरेट", "कार्बोफ्यूरान", "ट्रायजोफॉस"]
 _CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
 
