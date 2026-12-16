@@ -1,0 +1,51 @@
+set,query,crop,query_type
+romanised,dhan me tana chedak keet ka ilaj batao,Paddy (Dhan),Plant Protection
+romanised,gehu me kharpatwar kaise khatam kare,Wheat,Weed Management
+romanised,kapas me safed makhi ka niyantran,Cotton (Kapas),Plant Protection
+romanised,mirchi ke patte mud rahe hai kya spray kare,Chillies,Plant Protection
+romanised,tamatar me fal chedak keet,Tomato,Plant Protection
+romanised,pm kisan ki kist kab aayegi,,Government Schemes
+romanised,soyabean me peela mosaic rog ka upay,Soybean (bhat),Plant Protection
+romanised,aloo me jhulsa rog ka ilaj,Potato,Plant Protection
+romanised,ganne me khad kitna dena chahiye,Sugarcane (Noble Cane),Nutrient Management
+romanised,pyaz me thrips ka control,Onion,Plant Protection
+romanised,chana me ukhta rog ki dawa,Bengal Gram (Gram/Chick Pea/Kabuli/Chana),Plant Protection
+romanised,sarso me mahu keet ka ilaj,Mustard,Plant Protection
+romanised,bhindi me peela shira rog,Bhindi(Okra/Ladysfinger),Plant Protection
+romanised,makka me fall armyworm ka niyantran,Maize (Makka),Plant Protection
+romanised,baingan me tana aur fal chedak,Brinjal,Plant Protection
+code_mixed,paddy me stem borer aa gaya hai kya spray kare,Paddy (Dhan),Plant Protection
+code_mixed,wheat field me weeds bahut hai herbicide batao,Wheat,Weed Management
+code_mixed,cotton me pink bollworm ka attack hai,Cotton (Kapas),Plant Protection
+code_mixed,chilli plant me leaf curl ho raha hai,Chillies,Plant Protection
+code_mixed,PM Kisan beneficiary status kaise check kare,,Government Schemes
+code_mixed,tomato me early blight ke liye fungicide,Tomato,Plant Protection
+code_mixed,sugarcane me urea ka dose kitna hai,Sugarcane (Noble Cane),Nutrient Management
+code_mixed,onion crop me purple blotch disease,Onion,Plant Protection
+code_mixed,mango tree me flowering ke liye spray,Mango,Plant Protection
+code_mixed,groundnut me tikka disease control,Groundnut (pea nut/mung phalli),Plant Protection
+code_mixed,potato me late blight aa gaya,Potato,Plant Protection
+code_mixed,soybean field me weed management kaise kare,Soybean (bhat),Weed Management
+code_mixed,brinjal me shoot borer control,Brinjal,Plant Protection
+code_mixed,maize me zinc deficiency ka solution,Maize (Makka),Nutrient Management
+code_mixed,mustard crop me aphid problem,Mustard,Plant Protection
+hard_negative,weeds in paddy field after transplanting,Paddy (Dhan),Weed Management
+hard_negative,fertilizer dose for paddy at tillering,Paddy (Dhan),Nutrient Management
+hard_negative,best variety of paddy for late sowing,Paddy (Dhan),Varieties
+hard_negative,herbicide for weeds in wheat,Wheat,Weed Management
+hard_negative,nutrient management in wheat crop,Wheat,Nutrient Management
+hard_negative,improved variety of wheat seed,Wheat,Varieties
+hard_negative,weed control in cotton,Cotton (Kapas),Weed Management
+hard_negative,fertilizer schedule for cotton,Cotton (Kapas),Nutrient Management
+hard_negative,weed control in soybean,Soybean (bhat),Weed Management
+hard_negative,fertilizer for chilli crop,Chillies,Nutrient Management
+no_answer,how to renew my passport online,,
+no_answer,which smartphone is best under ten thousand rupees,,
+no_answer,what is the cricket score today,,
+no_answer,how to apply for a driving licence,,
+no_answer,recipe for paneer butter masala,,
+no_answer,how to reset my email password,,
+no_answer,train ticket booking from mumbai to delhi,,
+no_answer,who won the football world cup,,
+no_answer,how to learn python programming,,
+no_answer,best hotel in goa for holidays,,

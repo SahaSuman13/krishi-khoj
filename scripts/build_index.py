@@ -21,46 +21,31 @@ OUT = Path("data/index")
 SEED = 17
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--n-latin", type=int, default=16000)
-    ap.add_argument("--n-native", type=int, default=8000)
-    ap.add_argument("--eval-per-script", type=int, default=200)
-    ap.add_argument("--batch", type=int, default=32)
-    a = ap.parse_args()
-
+def plan(n_latin: int, n_native: int, eval_per_script: int):
+    """Deterministic sample: the same arguments always give the same rows."""
     clean = Path("data/cache/clean.parquet")
     df = pd.read_parquet(clean) if clean.exists() else load_clean()
     if not clean.exists():
         df.to_parquet(clean)
     rng = np.random.default_rng(SEED)
-
-    # Held-out evaluation queries: native-script answers, never placed in the index.
     native = df[df["ans_script"] != "Latn"]
-    eval_parts = []
-    for s, g in native.groupby("ans_script"):
-        if len(g) >= 30:
-            eval_parts.append(g.sample(min(a.eval_per_script, len(g)), random_state=SEED))
+    eval_parts = [g.sample(min(eval_per_script, len(g)), random_state=SEED)
+                  for _, g in native.groupby("ans_script") if len(g) >= 30]
     evalq = pd.concat(eval_parts)
     evalq["split"] = np.where(rng.random(len(evalq)) < 0.3, "dev", "test")
     rest = df.drop(evalq.index)
-
-    latin = rest[rest["ans_script"] == "Latn"].sample(a.n_latin, random_state=SEED)
+    latin = rest[rest["ans_script"] == "Latn"].sample(n_latin, random_state=SEED)
     nat = rest[rest["ans_script"] != "Latn"]
-    nat = nat.sample(min(a.n_native, len(nat)), random_state=SEED)
+    nat = nat.sample(min(n_native, len(nat)), random_state=SEED)
     idx = pd.concat([latin, nat]).reset_index(drop=True)
     idx["doc"] = idx.apply(doc_text, axis=1)
+    return evalq, idx
 
-    # Evaluation queries first (small), then documents; every vector is cached on disk,
-    # so an interrupted build resumes where it stopped.
-    t = time.time()
-    embed.embed_texts(evalq["KccAns"].tolist(), "query", batch_size=a.batch, progress=True)
-    vecs = embed.embed_texts(idx["doc"].tolist(), "document", batch_size=a.batch, progress=True)
-    took = time.time() - t
 
+def save(idx: pd.DataFrame, vecs: np.ndarray, evalq: pd.DataFrame, took: float) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     np.save(OUT / "vectors.npy", vecs.astype(np.float16))
-    idx.to_parquet(OUT / "records.parquet")
+    idx.reset_index(drop=True).to_parquet(OUT / "records.parquet")
     evalq.reset_index(drop=True).to_parquet(OUT / "eval_queries.parquet")
     meta = {
         "model": embed.MODEL, "dim": int(vecs.shape[1]), "rows": len(idx),
@@ -69,8 +54,24 @@ def main() -> None:
         "scripts": idx["ans_script"].value_counts().to_dict(),
     }
     (OUT / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
-    print(json.dumps(meta, indent=2, ensure_ascii=False))
+    return meta
 
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n-latin", type=int, default=16000)
+    ap.add_argument("--n-native", type=int, default=8000)
+    ap.add_argument("--eval-per-script", type=int, default=200)
+    ap.add_argument("--batch", type=int, default=32)
+    a = ap.parse_args()
+    evalq, idx = plan(a.n_latin, a.n_native, a.eval_per_script)
+
+    # Evaluation queries first (small), then documents; every vector is cached on disk,
+    # so an interrupted build resumes where it stopped.
+    t = time.time()
+    embed.embed_texts(evalq["KccAns"].tolist(), "query", batch_size=a.batch, progress=True)
+    vecs = embed.embed_texts(idx["doc"].tolist(), "document", batch_size=a.batch, progress=True)
+    print(json.dumps(save(idx, vecs, evalq, time.time() - t), indent=2, ensure_ascii=False))
 
 if __name__ == "__main__":
     main()

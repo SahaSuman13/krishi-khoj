@@ -93,10 +93,11 @@ with tab_search:
         rt = ans.routing
         if rt:
             c1, c2 = st.columns(2)
-            if "QueryType" in rt:
-                c1.metric("Likely query type", rt["QueryType"][0], f"{rt['QueryType'][1]:.0%} of nearest records agree", delta_color="off")
-            if "Crop" in rt:
-                c2.metric("Likely crop", rt["Crop"][0], f"{rt['Crop'][1]:.0%} of nearest records agree", delta_color="off")
+            for col, fld, label in ((c1, "QueryType", "Route to: query type"), (c2, "Crop", "Likely crop")):
+                if fld in rt:
+                    col.markdown(f"<small>{label}</small><br><b style='font-size:1.25rem'>{rt[fld][0]}</b><br>"
+                                 f"<small>{rt[fld][1]:.0%} of the 15 nearest records agree</small>",
+                                 unsafe_allow_html=True)
         if ans.result.abstained:
             st.info("No reliable past answer for this question. Best match score "
                     f"{ans.result.top_score:.2f} is below the threshold measured on held-out data. "

@@ -145,6 +145,40 @@ def main() -> None:
         curve.append({"threshold": round(float(t), 4), "coverage": float(keep.mean()),
                       "top1_precision": float(top1[keep].mean())})
 
+    # Abstain threshold: keep 90% of in-domain dev questions answered (10th percentile of
+    # their top scores). Chosen on dev only, then checked on the separate test sets below.
+    threshold = float(np.quantile(top_score, 0.10))
+    Path("data/index/settings.json").write_text(json.dumps(
+        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False}, indent=1))
+
+    # Team-written stress tests: romanised, code-mixed, hard negatives, out-of-domain.
+    extra = pd.read_csv(Path(__file__).with_name("extra_queries.csv"), keep_default_na=False)
+    stress = {}
+    try:
+        ev = embed.embed_texts(extra["query"].tolist(), "query")
+    except embed.OfflineMiss:
+        ev = None
+    if ev is not None:
+        es = ev @ vecs.T
+        es_lex = (tf.transform(extra["query"].tolist()) @ D.T).toarray()
+        for name, g in extra.groupby("set"):
+            ix = g.index.to_numpy()
+            if name == "no_answer":
+                in_dom = es[extra["set"] != "no_answer"].max(axis=1)
+                stress[name] = {"n": len(ix), "abstained": float((es[ix].max(axis=1) < threshold).mean()),
+                                "answered_in_domain": float((in_dom >= threshold).mean())}
+                continue
+            def lm(sc):
+                top = np.argsort(-sc[ix], axis=1)[:, :K]
+                ok = []
+                for row, t in zip(g.itertuples(), top):
+                    m = recs.iloc[t]["QueryType"].to_numpy() == row.query_type
+                    if row.crop:
+                        m &= recs.iloc[t]["Crop"].to_numpy() == row.crop
+                    ok.append(m.mean())
+                return float(np.mean(ok))
+            stress[name] = {"n": len(ix), "param2": lm(es), "tfidf": lm(es_lex)}
+
     # Failure cases: test queries where Param 2's top result has the wrong labels.
     s_test = methods[main_name][test]
     qt = q[test].reset_index(drop=True)
@@ -158,7 +192,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "routing": routing, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
@@ -192,6 +226,18 @@ def render(o: dict) -> str:
               "| threshold | questions answered | top-1 precision |", "|---|---|---|"]
     for c in o["abstain_curve_dev"]:
         lines.append(f"| {c['threshold']:.3f} | {c['coverage']:.0%} | {c['top1_precision']:.3f} |")
+    st = o.get("stress", {})
+    if st:
+        lines += ["", "**Stress tests (questions written by our team, labels set by us before running):**", "",
+                  "| set | questions | Param 2 label match @5 | char TF-IDF |", "|---|---|---|---|"]
+        for name in ("romanised", "code_mixed", "hard_negative"):
+            if name in st:
+                lines.append(f"| {name.replace('_', ' ')} | {st[name]['n']} | {st[name]['param2']:.3f} | {st[name]['tfidf']:.3f} |")
+        if "no_answer" in st:
+            na = st["no_answer"]
+            lines += ["", f"Out-of-domain questions (passport, cricket, recipes…): {na['abstained']:.0%} of {na['n']} correctly get "
+                      f"\"no reliable answer\" at the threshold {o['abstain_threshold']:.3f} chosen on dev; "
+                      f"{na['answered_in_domain']:.0%} of the farming stress questions are still answered."]
     lines += ["", "**Where it fails (random sample of wrong top results, test split):**", ""]
     for x in o["failures"]:
         lines.append(f"- *{x['query']}* ({x['query_labels']}) → {x['top_result']} ({x['result_labels']}, score {x['score']})")
