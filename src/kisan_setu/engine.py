@@ -12,6 +12,7 @@ import pandas as pd
 
 from kisan_setu import embed
 from kisan_setu.data import script_of
+from kisan_setu.insight import route
 from kisan_setu.rank import Index, SearchResult, script_means, search
 
 INDEX_DIR = Path("data/index")
@@ -25,6 +26,7 @@ class Answer:
     latency_ms: float
     model_calls: int
     from_cache: bool
+    routing: dict
 
 
 class Engine:
@@ -59,8 +61,9 @@ class Engine:
             abstain_below=self.settings["abstain_below"],
             allowed=allowed,
         )
+        routing = route(self.index.vectors @ q, self.index.records)
         calls = embed.calls_made - before
-        return Answer(res, qs, (time.time() - t) * 1000, calls, calls == 0)
+        return Answer(res, qs, (time.time() - t) * 1000, calls, calls == 0, routing)
 
     def more_like_this(self, rid: str, k: int = 5) -> SearchResult:
         """Neighbours of a stored record: uses stored vectors only, no model call."""

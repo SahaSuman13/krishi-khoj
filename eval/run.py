@@ -22,6 +22,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from kisan_setu import embed
 from kisan_setu.data import SCRIPT_NAMES
+from kisan_setu.insight import csls, hub_scores, prf, route
 from kisan_setu.rank import script_means
 
 IDX = Path("data/index")
@@ -98,6 +99,13 @@ def main() -> None:
         centred(qv, q["ans_script"], means) @ centred(vecs, recs["ans_script"], means).T
     )
 
+    hubs = hub_scores(vecs)
+    base = methods[f"Param 2 ({vecs.shape[1]} dims)"]
+    methods["Param 2 + CSLS hub penalty"] = csls(base, hubs)
+    q_prf = prf(qv, vecs)
+    methods["Param 2 + feedback (Rocchio)"] = q_prf @ vecs.T
+    methods["Param 2 + feedback + CSLS"] = csls(q_prf @ vecs.T, hubs)
+
     table = {}
     for name, s in methods.items():
         m = metrics(s[test], rel[test])
@@ -114,6 +122,18 @@ def main() -> None:
             "param2": float(metrics(methods[main_name][ix], rel[ix])["label_match@5"].mean()),
             "tfidf": float(metrics(methods[lex_name][ix], rel[ix])["label_match@5"].mean()),
         }
+
+    # Routing: predict the query's QueryType and Crop from its nearest records.
+    routing = {}
+    tq = q[test].reset_index(drop=True)
+    for fld in ("QueryType", "Crop"):
+        majority = recs[fld].value_counts().index[0]
+        row = {"majority_class": float((tq[fld] == majority).mean())}
+        for name in (main_name, lex_name):
+            sc = methods[name][test]
+            pred = [route(sc[i], recs, fields=(fld,)).get(fld, ("", 0))[0] for i in range(len(tq))]
+            row[name] = float((np.asarray(pred) == tq[fld].to_numpy()).mean())
+        routing[fld] = row
 
     # Abstain threshold, chosen on the dev split only.
     s_dev = methods[main_name][dev]
@@ -138,7 +158,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
@@ -163,6 +183,11 @@ def render(o: dict) -> str:
     lines += ["", "**By script (label match @5, test split):**", "", "| script | queries | Param 2 | char TF-IDF |", "|---|---|---|---|"]
     for sc, r in sorted(o["per_script"].items(), key=lambda kv: -kv[1]["n"]):
         lines.append(f"| {SCRIPT_NAMES.get(sc, sc)} | {r['n']} | {r['param2']:.3f} | {r['tfidf']:.3f} |")
+    lines += ["", "**Routing a call (test split):** accuracy of predicting the query's own label by a weighted vote of its 15 nearest records.", "",
+              "| label | always guess the most common | Param 2 neighbours | char TF-IDF neighbours |", "|---|---|---|---|"]
+    for fld, r in o.get("routing", {}).items():
+        vals = list(r.values())
+        lines.append(f"| {fld} | {vals[0]:.3f} | {vals[1]:.3f} | {vals[2]:.3f} |")
     lines += ["", "**Saying \"no reliable answer\" (dev split):** raising the threshold trades coverage for precision.", "",
               "| threshold | questions answered | top-1 precision |", "|---|---|---|"]
     for c in o["abstain_curve_dev"]:

@@ -64,7 +64,7 @@ st.markdown(
     "or script**. It never writes new text: every answer shown is a real KCC record."
 )
 
-tab_search, tab_eval, tab_how = st.tabs(["Search", "How well it works", "How it works"])
+tab_search, tab_topics, tab_eval, tab_how = st.tabs(["Search", "What farmers ask", "How well it works", "How it works"])
 
 with tab_search:
     cols = st.columns(5)
@@ -90,6 +90,13 @@ with tab_search:
             f"{ans.latency_ms:.0f} ms · Param 2 calls for this question: {ans.model_calls}"
             + (" (vector from cache)" if ans.from_cache else "")
         )
+        rt = ans.routing
+        if rt:
+            c1, c2 = st.columns(2)
+            if "QueryType" in rt:
+                c1.metric("Likely query type", rt["QueryType"][0], f"{rt['QueryType'][1]:.0%} of nearest records agree", delta_color="off")
+            if "Crop" in rt:
+                c2.metric("Likely crop", rt["Crop"][0], f"{rt['Crop'][1]:.0%} of nearest records agree", delta_color="off")
         if ans.result.abstained:
             st.info("No reliable past answer for this question. Best match score "
                     f"{ans.result.top_score:.2f} is below the threshold measured on held-out data. "
@@ -102,6 +109,21 @@ with tab_search:
         st.caption("Uses stored vectors only: no model call.")
         for i, h in enumerate(eng.more_like_this(st.session_state["mlt"]).hits, 1):
             card(h, 100 + i)
+
+with tab_topics:
+    import json as _json
+    tp = ROOT / "data" / "index" / "topics.json"
+    if tp.exists():
+        st.caption("The archive grouped by meaning, from stored vectors (no model call). Each topic is named "
+                   "by its most central real KCC record.")
+        for t in _json.loads(tp.read_text(encoding="utf-8"))[:25]:
+            with st.expander(f"{t['name']}  ·  {t['size']} records"):
+                st.write("Crops:", ", ".join(f"{k} ({v})" for k, v in t["top_crops"].items() if k))
+                st.write("Query types:", ", ".join(f"{k} ({v})" for k, v in t["top_query_types"].items() if k))
+                st.write("States:", ", ".join(f"{k} ({v})" for k, v in t["top_states"].items() if k))
+                st.write("Answer scripts:", ", ".join(f"{SCRIPT_NAMES.get(k, k)} ({v})" for k, v in t["scripts"].items()))
+    else:
+        st.info("Topic map not built yet.")
 
 with tab_eval:
     rep = ROOT / "reports" / "eval.md"
