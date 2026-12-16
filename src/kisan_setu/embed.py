@@ -68,7 +68,7 @@ def _request(inputs: list[str]) -> np.ndarray:
         raise RuntimeError("Set PARAM_API_BASE and PARAM_API_KEY in .env")
     body = {"model": MODEL, "input": inputs, "dimensions": DIM}
     delay = 2.0
-    for attempt in range(10):
+    for attempt in range(40):  # the shared event API is often overloaded; wait it out
         try:
             r = httpx.post(
                 f"{base}/embeddings",
@@ -78,11 +78,11 @@ def _request(inputs: list[str]) -> np.ndarray:
             )
         except httpx.TransportError:
             time.sleep(delay)
-            delay = min(delay * 2, 60)
+            delay = min(delay * 2, 120)
             continue
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(delay)
-            delay = min(delay * 2, 60)
+            delay = min(delay * 2, 120)
             continue
         if r.status_code != 200:
             raise RuntimeError(f"Param 2 API error {r.status_code}: {r.text[:300]}")
