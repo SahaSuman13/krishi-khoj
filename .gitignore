@@ -8,4 +8,3 @@ data/cache/
 data/index/*.npy
 !data/index/.gitkeep
 *.log
-.claude/

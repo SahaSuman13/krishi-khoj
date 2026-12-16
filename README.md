@@ -59,4 +59,3 @@ OFFLINE=1 uv run streamlit run app/main.py
 - **Data:** Kisan Call Centre (KCC) transcripts, Ministry of Agriculture & Farmers Welfare, published on the Open Government Data Platform India (data.gov.in), used under the Government Open Data License – India. Copy used: the Hugging Face mirror `Omegaindebt/Kisan_Call_Centre_Transcripts`.
 - **Model:** Param 2 Embedding by BharatGen.
 - **Libraries:** NumPy, pandas, PyArrow, httpx, python-dotenv, Streamlit; scikit-learn and rank-bm25 for the evaluation baselines only.
-- **Built with AI coding tools**, which the rules allow; the product itself runs only Param 2 Embedding.
