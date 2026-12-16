@@ -23,7 +23,9 @@ load_dotenv()
 
 MODEL = "param2-embedding"
 QUERY_INSTRUCTION = "Retrieve text based on user query"
-DIM = 2048
+# 1,024 of the 2,048 dimensions: the model card reports under one point lost on MTEB Indic,
+# and the shared event API answers about twice as fast at this size (measured).
+DIM = int(os.environ.get("PARAM_DIM", "1024"))
 Kind = Literal["query", "document"]
 
 _CACHE_PATH = Path(os.environ.get("KISAN_CACHE", "data/cache/vectors.sqlite"))
@@ -40,7 +42,7 @@ def offline() -> bool:
 
 
 def _key(text: str, kind: Kind) -> str:
-    return hashlib.sha256(f"{MODEL}|{kind}|{text}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{MODEL}|{DIM}|{kind}|{text}".encode("utf-8")).hexdigest()
 
 
 def _db() -> sqlite3.Connection:
@@ -61,15 +63,20 @@ def _request(inputs: list[str]) -> np.ndarray:
     key = os.environ.get("PARAM_API_KEY", "")
     if not base or not key:
         raise RuntimeError("Set PARAM_API_BASE and PARAM_API_KEY in .env")
-    body = {"model": MODEL, "input": inputs}
+    body = {"model": MODEL, "input": inputs, "dimensions": DIM}
     delay = 2.0
-    for attempt in range(8):
-        r = httpx.post(
-            f"{base}/embeddings",
-            json=body,
-            headers={"Authorization": f"Bearer {key}"},
-            timeout=120,
-        )
+    for attempt in range(10):
+        try:
+            r = httpx.post(
+                f"{base}/embeddings",
+                json=body,
+                headers={"Authorization": f"Bearer {key}"},
+                timeout=180,
+            )
+        except httpx.TransportError:
+            time.sleep(delay)
+            delay = min(delay * 2, 60)
+            continue
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(delay)
             delay = min(delay * 2, 60)
@@ -87,7 +94,7 @@ def _normalise(m: np.ndarray) -> np.ndarray:
     return m / np.clip(np.linalg.norm(m, axis=1, keepdims=True), 1e-12, None)
 
 
-def embed_texts(texts: list[str], kind: Kind, batch_size: int = 64) -> np.ndarray:
+def embed_texts(texts: list[str], kind: Kind, batch_size: int = 32, progress: bool = False) -> np.ndarray:
     """Return L2-normalised Param 2 vectors, one row per text, using the cache first."""
     keys = [_key(t, kind) for t in texts]
     out: dict[str, np.ndarray] = {}
@@ -112,5 +119,7 @@ def embed_texts(texts: list[str], kind: Kind, batch_size: int = 64) -> np.ndarra
             )
         for (k, _), v in zip(part, vecs):
             out[k] = v
+        if progress:
+            print(f"embedded {min(i + batch_size, len(missing))}/{len(missing)} {kind}s", flush=True)
     con.close()
     return _normalise(np.stack([out[k] for k in keys]))

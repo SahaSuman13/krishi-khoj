@@ -80,4 +80,4 @@ def load_clean(path: str = "data/raw/kcc.parquet") -> pd.DataFrame:
 def doc_text(row: pd.Series) -> str:
     """The text we embed for a record: the call summary plus the expert answer."""
     crop = f" ({row['Crop']})" if row["Crop"] and row["Crop"] not in row["QueryText"] else ""
-    return f"{row['QueryText']}{crop}. {row['KccAns']}"
+    return f"{row['QueryText']}{crop}. {row['KccAns']}"[:800]

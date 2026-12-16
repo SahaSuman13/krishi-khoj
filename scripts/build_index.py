@@ -26,7 +26,7 @@ def main() -> None:
     ap.add_argument("--n-latin", type=int, default=16000)
     ap.add_argument("--n-native", type=int, default=8000)
     ap.add_argument("--eval-per-script", type=int, default=200)
-    ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--batch", type=int, default=32)
     a = ap.parse_args()
 
     clean = Path("data/cache/clean.parquet")
@@ -51,8 +51,11 @@ def main() -> None:
     idx = pd.concat([latin, nat]).reset_index(drop=True)
     idx["doc"] = idx.apply(doc_text, axis=1)
 
+    # Evaluation queries first (small), then documents; every vector is cached on disk,
+    # so an interrupted build resumes where it stopped.
     t = time.time()
-    vecs = embed.embed_texts(idx["doc"].tolist(), "document", batch_size=a.batch)
+    embed.embed_texts(evalq["KccAns"].tolist(), "query", batch_size=a.batch, progress=True)
+    vecs = embed.embed_texts(idx["doc"].tolist(), "document", batch_size=a.batch, progress=True)
     took = time.time() - t
 
     OUT.mkdir(parents=True, exist_ok=True)
