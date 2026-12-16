@@ -5,6 +5,4 @@ __pycache__/
 .pytest_cache/
 data/raw/
 data/cache/
-data/index/*.npy
-!data/index/.gitkeep
 *.log

@@ -41,14 +41,35 @@ question ──▶ Param 2 (query + instruction) ──▶ dot product with ever
 
 ## How well it works
 
-See [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors. RESULTS_PLACEHOLDER
+See [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors.
+
+**Headline results** on 537 held-out Indian-script KCC answers against 5,000 indexed records (label match @5 = share of the top 5 with the same crop and query type as KCC staff assigned; 95% bootstrap intervals):
+
+| | label match @5 | hit @5 |
+|---|---|---|
+| Kisan Setu (Param 2 + neighbour-label boost) | **0.223** [0.195–0.254] | 0.380 |
+| Param 2, plain dot product | 0.208 [0.180–0.237] | 0.391 |
+| Character n-gram TF-IDF | 0.169 [0.145–0.194] | 0.367 |
+| BM25 | 0.150 [0.128–0.173] | 0.324 |
+
+- Param 2 beats TF-IDF by +0.038 (paired 95% CI +0.022 to +0.055); the neighbour-label boost adds +0.016 (+0.007 to +0.025), so it is switched on.
+- Cross-script only (Indian-script question, English/romanised records): Param 2 0.174 vs TF-IDF 0.136.
+- Routing: query type predicted correctly for 65% of test questions (most-common-class guess: 35%).
+- Hard negatives (same crop, different problem): 0.50 vs 0.16 for TF-IDF; code-mixed questions: 0.69 vs 0.53.
+- All 10 off-topic questions (passport, cricket, recipes) get "no reliable answer" with a threshold chosen on the dev split; 82% of the farming stress questions are still answered.
+
+**Tried and switched off, because they measured worse:** per-script centering and the CSLS hub penalty (both lowered label match). Cutting vectors to 512 numbers costs 0.010 label match; 256 costs 0.026.
+
+**Limits:** crop + query type is a proxy for "answers the same question"; the stress tests are small and written by us; Gujarati and Telugu score lowest and need more indexed records in those scripts.
 
 ## Run it
 
 ```bash
 uv sync
 cp .env.example .env          # add PARAM_API_KEY and PARAM_API_BASE
-uv run python scripts/build_index.py --n-latin 3000 --n-native 2000
+uv run python scripts/build_index.py --n-latin 3000 --n-native 2000 --eval-per-script 100
+uv run python -m eval.run          # writes reports/eval.md and the measured thresholds
+uv run python scripts/build_topics.py
 uv run streamlit run app/main.py
 # after the API closes:
 OFFLINE=1 uv run streamlit run app/main.py

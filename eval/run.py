@@ -119,6 +119,29 @@ def main() -> None:
         m = metrics(s[test], rel[test])
         table[name] = {k: ci(v) for k, v in m.items()}
 
+    # Paired bootstrap: difference between two methods on the same test queries.
+    def paired(a: str, b: str) -> tuple[float, float, float]:
+        da = metrics(methods[a][test], rel[test])["label_match@5"]
+        db = metrics(methods[b][test], rel[test])["label_match@5"]
+        return ci(da - db)
+
+    boost_name = next(n for n in methods if n.startswith("Param 2 + neighbour-label boost"))
+    paired_tests = {
+        "Param 2 minus char n-gram TF-IDF": paired(f"Param 2 ({vecs.shape[1]} dims)", "Char n-gram TF-IDF"),
+        "Param 2 minus BM25": paired(f"Param 2 ({vecs.shape[1]} dims)", "BM25 (words)"),
+        "Neighbour-label boost minus plain Param 2": paired(boost_name, f"Param 2 ({vecs.shape[1]} dims)"),
+        "Rocchio feedback minus plain Param 2": paired("Param 2 + feedback (Rocchio)", f"Param 2 ({vecs.shape[1]} dims)"),
+    }
+
+    # Cross-script only: Indian-script questions searched against the English/romanised
+    # records alone, so no answer can be found by sharing the question's script.
+    latin = (recs["ans_script"] == "Latn").to_numpy()
+    cross = {}
+    for name in ("Char n-gram TF-IDF", "BM25 (words)", f"Param 2 ({vecs.shape[1]} dims)", boost_name):
+        sc = np.where(latin[None, :], methods[name], -np.inf)
+        m = metrics(sc[test], rel[test] & latin[None, :])
+        cross[name] = {k: ci(v) for k, v in m.items()}
+
     # Per-script results for the main method on the test split.
     main_name = f"Param 2 ({vecs.shape[1]} dims)"
     lex_name = "Char n-gram TF-IDF"
@@ -157,7 +180,7 @@ def main() -> None:
     # their top scores). Chosen on dev only, then checked on the separate test sets below.
     threshold = float(np.quantile(top_score, 0.10))
     Path("data/index/settings.json").write_text(json.dumps(
-        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False}, indent=1))
+        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False, "label_boost": best_lam}, indent=1))
 
     # Team-written stress tests: romanised, code-mixed, hard negatives, out-of-domain.
     extra = pd.read_csv(Path(__file__).with_name("extra_queries.csv"), keep_default_na=False)
@@ -200,7 +223,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
@@ -221,6 +244,15 @@ def render(o: dict) -> str:
         "|---|---|---|---|",
     ]
     for name, m in o["methods"].items():
+        lines.append(f"| {name} | {f(m['label_match@5'])} | {f(m['hit@5'])} | {f(m['mrr@10'])} |")
+    lines += ["", "**Paired difference in label match @5 (same test questions, 95% bootstrap CI; an interval above 0 means a real gain):**", "",
+              "| comparison | difference |", "|---|---|"]
+    for name, t in o.get("paired", {}).items():
+        lines.append(f"| {name} | {t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}] |")
+    lines += ["", "**Cross-script only:** the same Indian-script questions searched against the English/romanised records alone, "
+              "so a match cannot come from sharing the question's script.", "",
+              "| method | label match @5 | hit @5 | MRR @10 |", "|---|---|---|---|"]
+    for name, m in o.get("cross_script", {}).items():
         lines.append(f"| {name} | {f(m['label_match@5'])} | {f(m['hit@5'])} | {f(m['mrr@10'])} |")
     lines += ["", "**By script (label match @5, test split):**", "", "| script | queries | Param 2 | char TF-IDF |", "|---|---|---|---|"]
     for sc, r in sorted(o["per_script"].items(), key=lambda kv: -kv[1]["n"]):

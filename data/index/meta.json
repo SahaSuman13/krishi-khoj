@@ -1,13 +1,19 @@
 {
   "model": "param2-embedding",
   "dim": 1024,
-  "rows": 928,
+  "rows": 5000,
   "eval_queries": 761,
   "seed": 17,
-  "seconds": 0.0,
-  "model_calls": 0,
-  "built_at": "2026-12-16T19:36:20.863257+00:00",
+  "seconds": 500.0,
+  "model_calls": 114,
+  "built_at": "2026-12-16T20:20:33.159842+00:00",
   "scripts": {
-    "Latn": 928
+    "Latn": 3000,
+    "Deva": 1470,
+    "Taml": 199,
+    "Gujr": 153,
+    "Telu": 95,
+    "Guru": 45,
+    "Beng": 38
   }
 }

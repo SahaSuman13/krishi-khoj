@@ -1,5 +1,6 @@
 {
- "abstain_below": 0.7025,
+ "abstain_below": 0.7381,
  "dup_threshold": 0.95,
- "centre": false
+ "centre": false,
+ "label_boost": 0.05
 }

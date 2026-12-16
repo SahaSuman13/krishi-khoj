@@ -36,7 +36,7 @@ class Engine:
         recs = pd.read_parquet(index_dir / "records.parquet")
         self.meta = json.loads((index_dir / "meta.json").read_text(encoding="utf-8"))
         self.index = Index(vecs, recs, script_means(vecs, recs["ans_script"].tolist()))
-        self.settings = {"dup_threshold": 0.95, "abstain_below": None, "centre": False}
+        self.settings = {"dup_threshold": 0.95, "abstain_below": None, "centre": False, "label_boost": 0.0}
         if SETTINGS.exists():
             self.settings.update(json.loads(SETTINGS.read_text(encoding="utf-8")))
 
@@ -60,6 +60,7 @@ class Engine:
             dup_threshold=self.settings["dup_threshold"],
             abstain_below=self.settings["abstain_below"],
             allowed=allowed,
+            label_boost=self.settings["label_boost"],
         )
         routing = route(self.index.vectors @ q, self.index.records)
         calls = embed.calls_made - before
