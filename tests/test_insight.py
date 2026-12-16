@@ -30,3 +30,21 @@ def test_topics_cover_all_records():
     docs = _unit(np.vstack([rng.normal(loc=c, size=(20, 4)) for c in (-3, 3)]))
     assign, medoids = topics(docs, n_topics=2, iters=5)
     assert len(assign) == 40 and set(assign) <= {0, 1}
+
+
+def test_in_script_needs_same_crop_type_and_script():
+    import numpy as np
+    import pandas as pd
+
+    from krishi_khoj.engine import Engine
+
+    e = Engine.__new__(Engine)
+    v = np.array([[1, 0], [0.99, 0.141], [0.99, 0.141], [0, 1]], dtype=np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    recs = pd.DataFrame({"rid": ["a", "b", "c", "d"], "ans_script": ["Latn", "Guru", "Guru", "Guru"],
+                         "Crop": ["Wheat", "Paddy", "Wheat", "Wheat"],
+                         "QueryType": ["PP", "PP", "PP", "PP"]})
+    e.index = type("I", (), {"records": recs, "vectors": v})()
+    row, score = e.in_script("a", "Guru")
+    assert row["rid"] == "c" and score > 0.9
+    assert e.in_script("a", "Taml") is None

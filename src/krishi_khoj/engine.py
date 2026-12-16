@@ -73,3 +73,23 @@ class Engine:
         allowed[i] = False
         return search(self.index, self.index.vectors[i], recs.iloc[i]["ans_script"], k,
                       dup_threshold=self.settings["dup_threshold"], allowed=allowed)
+
+    def in_script(self, rid: str, script: str, min_score: float = 0.90):
+        """The stored record closest to `rid` whose answer is written in `script`.
+
+        Helps a reader who cannot read the matched answer's script: shows the nearest
+        record they can read, with its similarity, instead of translating anything.
+        Stored vectors only, no model call. Returns (row, score) or None.
+        """
+        recs = self.index.records
+        i = int(np.flatnonzero(recs["rid"].to_numpy() == rid)[0])
+        # Same script, same crop and same query type as KCC staff labelled them: a looser
+        # rule surfaced related-but-different problems (e.g. powdery mildew for yellow rust).
+        mask = ((recs["ans_script"] == script) & (recs["Crop"] == recs.iloc[i]["Crop"])
+                & (recs["QueryType"] == recs.iloc[i]["QueryType"])).to_numpy().copy()
+        mask[i] = False
+        if not mask.any():
+            return None
+        sims = np.where(mask, self.index.vectors @ self.index.vectors[i], -np.inf)
+        j = int(np.argmax(sims))
+        return (recs.iloc[j], float(sims[j])) if sims[j] >= min_score else None

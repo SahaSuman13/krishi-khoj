@@ -13,11 +13,24 @@ uv sync
 OFFLINE=1 uv run streamlit run app/main.py
 ```
 
-The index (4,854 records with their Param 2 vectors) and the vectors for every example question ship in `data/index/`, so the app runs from a fresh clone. Typing a *new* question needs the event API (see [Rebuild everything](#rebuild-everything)).
+The index (4,854 records with their Param 2 vectors) and the vectors for every example and evaluation question ship in `data/index/`, so the app, the examples and the full evaluation run from a fresh clone.
+
+**Typing new questions after the event API closes** needs a Param 2 Embedding server. Point the app at BharatGen's own open-weight server; this is the same model, and no code changes:
+
+```bash
+docker run --gpus all -p 8000:8000 --entrypoint param2-embedding-serve \
+  bharatgenai/vllm-openai-param2-embedding:v0.35.0 \
+  --model bharatgenai/Param2-Embedding-1.4B --max-model-len 2048 --trust-remote-code
+PARAM_API_BASE=http://localhost:8000/v1 PARAM_API_KEY=local uv run streamlit run app/main.py
+```
+
+The server command is copied from BharatGen's launch blog. It needs one GPU with at least 8 GB free. We built and tested against the event API; the self-hosted path uses the same `/v1/embeddings` request, including the `instruction` and `dimensions` fields, but we have not run it ourselves.
 
 ## Who it is for
 
-A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farmer describes a problem in Marathi, Punjabi, Tamil or Hinglish. The advisor types it as heard and, in under a second, sees how colleagues across India have already answered the same problem. That includes answers logged in English or in another state's script, which keyword search can never reach.
+A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farmer describes a problem in Marathi, Punjabi, Tamil or Hinglish. The advisor types it as heard and, in under a second, sees how colleagues across India have already answered the same problem. That includes answers logged in English or in another state's script, which keyword search cannot match.
+
+**What it is not:** it does not diagnose a crop, write advice, or replace the advisor's judgement. It is an evidence-finding tool: it shows what trained KCC advisors answered before, with where, when and how often, so the advisor can decide faster.
 
 ## The problem
 
@@ -35,6 +48,8 @@ India's Kisan Call Centres have answered millions of farmer calls. Each call is 
 4. If nothing in the archive is close enough, it says **"no reliable past answer"** instead of showing a weak match.
 5. **Route to:** a vote of the 15 nearest past calls suggests the query type (plant protection, nutrient management, schemes, etc.) and the likely crop.
 6. **What farmers ask:** a map of the 40 main topics in the archive, each named by a real record at its centre.
+
+7. **Read it in your script:** when a matched answer is in a script the reader may not know, the app shows the closest record written in the question's own script. It shows one only when that record has the same crop and query type and a similarity of at least 0.90. It is a separate real record, not a translation. In the 10 examples, 4 of the 31 answers in another script get one. When none qualifies, every record still carries its English call summary as a heading.
 
 It **never writes new text.** Everything shown is a real KCC record. Phone numbers and email addresses in old records are masked; public toll-free helplines (1800…) are kept.
 
@@ -104,8 +119,12 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 - **Neighbour-label boost:** adds +1.6 points, but it rewards the same labels the metric checks, so the gain may be partly built into the metric. It stays off. Results are reported both ways.
 - **Smaller vectors:** cutting them to 512 numbers costs 1.1 points and 256 costs 2.2. Param 2's Matryoshka vectors degrade gracefully.
 
-**Limits:**
-- "Same crop and query type" stands in for "answers the same question", and is stricter or looser in places.
+**Limits (read before trusting it):**
+- **No user study yet.** We have not tested Krishi Khoj with KCC advisors. The time saved and the workflow fit are hypotheses, not results.
+- **Relevance is a proxy.** "Same crop and query type" is an automatic label, not an agronomist's judgement of each answer.
+- **Similar is not identical.** A close match can describe a different cause, and local conditions (state, season, variety, soil) can change the right advice. The state and crop filters narrow this, but the advisor must still judge applicability.
+- **Small sample.** The index is 4,854 records, mostly English and Hindi, so coverage in the other scripts is thin.
+- **Privacy masking is rule-based.** Phone numbers, emails and personal PM-Kisan records are removed, but names inside free text may remain. A real deployment needs a proper data-protection review.
 - The stress tests are small and written by us.
 - Gujarati and Telugu score lowest and need more indexed records.
 - Old answers can be out of date, which is why the age and pesticide notes exist.
@@ -119,6 +138,12 @@ BharatGen's own farm assistant work ([Krishi Sathi, arXiv 2508.03719](https://ar
 This plays to the model's measured strengths. The launch blog reports that Param 2 leads MTEB Indic on translation matching and classification.
 
 Krishi Khoj also uses a source that work did not: the Kisan Call Centre archive.
+
+KCC logs have been searched before. KisanQRS (Rehman and Kumar, 2023, Elsevier) combined semantic and lexical similarity with clustering and an LSTM over a subset of 34 million KCC calls, and evaluated query mapping state by state ([IIT Indore repository](https://dspace.iiti.ac.in/handle/123456789/12713)). Krishi Khoj does not claim to be the first KCC search. Its contribution differs:
+- **across scripts:** one multilingual embedding model matches a question in one script to answers written in another;
+- **one model, no training:** no classifier or second model is trained or run;
+- **an advisor-facing tool:** with trust signals and a "no reliable answer" check;
+- **a published evaluation:** paired confidence intervals against keyword baselines.
 
 BharatGen's launch demo SETU answers citizen questions from articles. Krishi Khoj is a separate, narrower tool, built for one user, the call-centre advisor. It adds:
 - the KCC call archive as its source;

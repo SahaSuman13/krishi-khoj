@@ -44,7 +44,7 @@ def match_label(score: float) -> str:
     return "Low match"
 
 
-def card(hit, i: int) -> None:
+def card(hit, i: int, reader_script: str | None = None) -> None:
     r = hit.row
     with st.container(border=True):
         top = st.columns([6, 2])
@@ -55,6 +55,14 @@ def card(hit, i: int) -> None:
             unsafe_allow_html=True,
         )
         st.write(r["KccAns"])
+        if reader_script and r["ans_script"] != reader_script:
+            twin = eng.in_script(r["rid"], reader_script)
+            if twin is not None:
+                tr, ts = twin
+                st.markdown(
+                    f"<small>📖 <b>In {SCRIPT_NAMES.get(reader_script, reader_script)}</b>, the closest record you can read "
+                    f"(similarity {ts:.2f}; a separate KCC record, not a translation): <i>{tr['QueryText']}</i>: "
+                    f"{tr['KccAns']}</small>", unsafe_allow_html=True)
         year = str(r.get("CreatedOn", ""))[:4]
         age = _date.today().year - int(year) if year.isdigit() else None
         notes = []
@@ -104,8 +112,8 @@ with tab_search:
         try:
             ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop})
         except embed.OfflineMiss:
-            st.warning("Live search needs the Param 2 API, which closed after the event. "
-                       "Pick one of the example questions above.")
+            st.warning("New questions need a Param 2 Embedding server. The event API closed after the event; "
+                       "point PARAM_API_BASE at a self-hosted Param 2 server (see README) or pick an example above.")
             st.stop()
         st.caption(
             f"Question script: {SCRIPT_NAMES.get(ans.query_script, ans.query_script)} · "
@@ -125,7 +133,7 @@ with tab_search:
                     f"{ans.result.top_score:.2f} is below the threshold measured on held-out data. "
                     "Route it to a subject expert.")
         for i, h in enumerate(ans.result.hits, 1):
-            card(h, i)
+            card(h, i, ans.query_script)
     if st.session_state.get("mlt"):
         st.divider()
         st.subheader("More like this")
