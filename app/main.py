@@ -107,7 +107,7 @@ with tab_topics:
         st.caption("The archive grouped by meaning, from stored vectors (no model call). Each topic is named "
                    "by its most central real KCC record.")
         for t in _json.loads(tp.read_text(encoding="utf-8"))[:25]:
-            with st.expander(f"{t['name']}  ·  {t['size']} records"):
+            with st.expander(f"{t['name'].strip().capitalize()}  ·  {t['size']} records"):
                 st.write("Crops:", ", ".join(f"{k} ({v})" for k, v in t["top_crops"].items() if k))
                 st.write("Query types:", ", ".join(f"{k} ({v})" for k, v in t["top_query_types"].items() if k))
                 st.write("States:", ", ".join(f"{k} ({v})" for k, v in t["top_states"].items() if k))
