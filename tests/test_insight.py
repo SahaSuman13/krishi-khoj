@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from eval.ablations import csls, hub_scores, prf
-from kisan_setu.insight import route, topics
+from krishi_khoj.insight import route, topics
 
 
 def _unit(x):

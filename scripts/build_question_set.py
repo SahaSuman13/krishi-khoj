@@ -4,7 +4,7 @@ that are not in the index, embedded as queries. Their labels come from KCC staff
 import pandas as pd
 
 from build_index import SEED, plan
-from kisan_setu import embed
+from krishi_khoj import embed
 
 evalq, idx = plan(3000, 2000, 100)
 clean = pd.read_parquet("data/cache/clean.parquet")

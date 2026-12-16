@@ -238,7 +238,7 @@ wheels = [
 ]
 
 [[package]]
-name = "kisan-setu"
+name = "krishi-khoj"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

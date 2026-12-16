@@ -1,4 +1,4 @@
-from kisan_setu.data import is_useful_answer, script_of
+from krishi_khoj.data import is_useful_answer, script_of
 
 
 def test_script_detection():

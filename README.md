@@ -1,10 +1,10 @@
-# Kisan Setu
+# Krishi Khoj
 
 **Ask a farming question in any Indian language and get the answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
 
-Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embedding is the only AI model.**
+Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embedding is the only AI model.** *Khoj* means "search": it finds real answers and never writes new ones.
 
-![Kisan Setu: a Punjabi question about yellow rust in wheat returns past KCC answers written in Hindi, Gujarati and Punjabi](docs/screenshot.jpg)
+![Krishi Khoj: a Punjabi question about yellow rust in wheat returns past KCC answers written in Hindi, Gujarati and Punjabi](docs/screenshot.jpg)
 
 ## Try it in two commands (no API key needed)
 
@@ -42,9 +42,9 @@ It **never writes new text.** Everything shown is a real KCC record. Phone numbe
 
 | where | when | what is sent | model |
 |---|---|---|---|
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per indexed record, when the index is built (`scripts/build_index.py`) | the record's call summary + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`) | the question, with `instruction: "Retrieve text based on user query."` | Param 2 Embedding |
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none in `OFFLINE=1` mode) | the question, with `instruction: "Retrieve text based on user query."` in the request (the launch blog's recommended form) | Param 2 Embedding |
+| `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per indexed record, when the index is built (`scripts/build_index.py`) | the record's call summary + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
+| `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`) | the question, with `instruction: "Retrieve text based on user query."` | Param 2 Embedding |
+| `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none in `OFFLINE=1` mode) | the question, with `instruction: "Retrieve text based on user query."` in the request (the launch blog's recommended form) | Param 2 Embedding |
 
 That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere.
 - Script detection is a Unicode-range lookup.
@@ -78,7 +78,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 | | top-5 results that are relevant | at least one relevant in top 5 |
 |---|---|---|
-| **Kisan Setu (Param 2)** | **39.1%** | **62.0%** |
+| **Krishi Khoj (Param 2)** | **39.1%** | **62.0%** |
 | Keyword search (character n-gram TF-IDF) | 32.5% | 56.3% |
 | Keyword search (BM25) | 27.5% | 51.7% |
 
@@ -86,7 +86,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 | | top-5 relevant | paired gain over TF-IDF (95% CI) |
 |---|---|---|
-| **Kisan Setu (Param 2)** | **21.3%** | **+4.4 points** (+2.7 to +6.2) |
+| **Krishi Khoj (Param 2)** | **21.3%** | **+4.4 points** (+2.7 to +6.2) |
 | Keyword search (TF-IDF) | 16.9% | |
 | Keyword search (BM25) | 15.0% | |
 | Random | 3.1% | |
@@ -112,13 +112,19 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 ## Why embeddings alone are enough here
 
-BharatGen's own farm assistant work ([Krishi Sathi, arXiv 2508.03719](https://arxiv.org/abs/2508.03719)) used a 12B instruction model to find a farmer's crop and intent, and a separate English embedding model for retrieval. Kisan Setu does the same two jobs with **Param 2 Embedding alone**:
+BharatGen's own farm assistant work ([Krishi Sathi, arXiv 2508.03719](https://arxiv.org/abs/2508.03719)) used a 12B instruction model to find a farmer's crop and intent, and a separate English embedding model for retrieval. Krishi Khoj does the same two jobs with **Param 2 Embedding alone**:
 - intent and crop come from a vote of the nearest past calls;
 - retrieval runs across scripts.
 
 This plays to the model's measured strengths. The launch blog reports that Param 2 leads MTEB Indic on translation matching and classification.
 
-Kisan Setu also uses a source that work did not: the Kisan Call Centre archive.
+Krishi Khoj also uses a source that work did not: the Kisan Call Centre archive.
+
+BharatGen's launch demo SETU answers citizen questions from articles. Krishi Khoj is a separate, narrower tool, built for one user, the call-centre advisor. It adds:
+- the KCC call archive as its source;
+- query-type and crop routing;
+- pesticide and answer-age warnings;
+- a measured comparison with keyword search.
 
 ## Rebuild everything
 

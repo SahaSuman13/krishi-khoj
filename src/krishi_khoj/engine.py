@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kisan_setu import embed
-from kisan_setu.data import script_of
-from kisan_setu.insight import route
-from kisan_setu.rank import Index, SearchResult, script_means, search
+from krishi_khoj import embed
+from krishi_khoj.data import script_of
+from krishi_khoj.insight import route
+from krishi_khoj.rank import Index, SearchResult, script_means, search
 
 INDEX_DIR = Path("data/index")
 SETTINGS = INDEX_DIR / "settings.json"  # thresholds measured on the dev split

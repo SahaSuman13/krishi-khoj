@@ -1,4 +1,4 @@
-"""Evaluate Kisan Setu against simple baselines on held-out KCC records.
+"""Evaluate Krishi Khoj against simple baselines on held-out KCC records.
 
 Queries: native-script KCC answers that were never put in the index.
 A retrieved record counts as relevant when it has the same Crop and the same QueryType
@@ -20,11 +20,11 @@ import pandas as pd
 from rank_bm25 import BM25Okapi
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from kisan_setu import embed
-from kisan_setu.data import SCRIPT_NAMES
+from krishi_khoj import embed
+from krishi_khoj.data import SCRIPT_NAMES
 from eval.ablations import csls, hub_scores, prf
-from kisan_setu.insight import label_boost, route
-from kisan_setu.rank import script_means
+from krishi_khoj.insight import label_boost, route
+from krishi_khoj.rank import script_means
 
 IDX = Path("data/index")
 REPORTS = Path("reports")

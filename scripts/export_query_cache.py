@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from kisan_setu import embed  # noqa: E402
+from krishi_khoj import embed  # noqa: E402
 
 texts = pd.read_parquet("data/index/eval_queries.parquet")["KccAns"].tolist()
 texts += pd.read_parquet("data/index/eval_questions.parquet")["QueryText"].tolist()

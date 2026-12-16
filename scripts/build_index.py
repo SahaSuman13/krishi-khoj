@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kisan_setu import embed
-from kisan_setu.data import doc_text, load_clean
+from krishi_khoj import embed
+from krishi_khoj.data import doc_text, load_clean
 
 OUT = Path("data/index")
 SEED = 17

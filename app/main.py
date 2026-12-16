@@ -1,4 +1,4 @@
-"""Kisan Setu: find the expert answer a farmer needs, whatever language it was written in."""
+"""Krishi Khoj: find the expert answer a farmer needs, whatever language it was written in."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "app"))
 
-from kisan_setu import embed  # noqa: E402
-from kisan_setu.data import SCRIPT_NAMES  # noqa: E402
-from kisan_setu.engine import Engine  # noqa: E402
+from krishi_khoj import embed  # noqa: E402
+from krishi_khoj.data import SCRIPT_NAMES  # noqa: E402
+from krishi_khoj.engine import Engine  # noqa: E402
 
-st.set_page_config(page_title="Kisan Setu", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="Krishi Khoj", page_icon="🌾", layout="wide")
 
 from presets import PRESETS  # noqa: E402
 
@@ -81,9 +81,9 @@ def card(hit, i: int) -> None:
 
 
 eng = engine()
-st.title("🌾 Kisan Setu")
+st.title("🌾 Krishi Khoj")
 st.markdown(
-    "Ask a farming question in any Indian language. Kisan Setu finds the expert answers "
+    "Ask a farming question in any Indian language. Krishi Khoj finds the expert answers "
     "Kisan Call Centre advisors have already given, **even when they were written in another language "
     "or script**. It never writes new text: every answer shown is a real KCC record."
 )
@@ -160,7 +160,7 @@ with tab_how:
 ({m['dim']}-number vectors). Weather and market-price calls are removed because their answers expire.
 
 **One model, listed openly.** The only model call is Param 2 Embedding, made from
-`src/kisan_setu/embed.py`: once per record when the index is built, and once per new question.
+`src/krishi_khoj/embed.py`: once per record when the index is built, and once per new question.
 Questions already seen come from a local cache. Everything else is arithmetic on those vectors.
 
 **Steps for each question:** embed the question → dot product with every stored record →

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kisan_setu.data import is_useful_answer, mask_contacts
+from krishi_khoj.data import is_useful_answer, mask_contacts
 
 IDX = Path("data/index")
 recs = pd.read_parquet(IDX / "records.parquet")

@@ -33,7 +33,7 @@ QUERY_MODE = os.environ.get("PARAM_QUERY_MODE", "field")
 DIM = int(os.environ.get("PARAM_DIM", "1024"))
 Kind = Literal["query", "document"]
 
-_CACHE_PATH = Path(os.environ.get("KISAN_CACHE", "data/cache/vectors.sqlite"))
+_CACHE_PATH = Path(os.environ.get("KHOJ_CACHE", "data/cache/vectors.sqlite"))
 # Read-only cache shipped in the repo: vectors for the example and evaluation questions,
 # so the demo and the evaluation run after the event API has closed.
 _SHIPPED = Path("data/index/queries.sqlite")

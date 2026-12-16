@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kisan_setu.insight import topics
+from krishi_khoj.insight import topics
 
 IDX = Path("data/index")
 

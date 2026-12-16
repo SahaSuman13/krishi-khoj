@@ -11,7 +11,7 @@ os.environ["OFFLINE"] = "1"
 
 import numpy as np
 
-from kisan_setu import embed
+from krishi_khoj import embed
 from build_index import plan, save
 
 
