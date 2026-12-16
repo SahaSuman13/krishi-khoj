@@ -22,7 +22,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 MODEL = "param2-embedding"
-QUERY_INSTRUCTION = "Retrieve text based on user query"
+QUERY_INSTRUCTION = "Retrieve text based on user query."
+# The launch blog: "A query's task instruction is attended to but not pooled". Sending it in
+# the API's `instruction` field lets the server do that; pasting it into the text would make
+# the instruction words part of the averaged vector. "field" is the default; "prefix" is the
+# older way, kept so earlier cached vectors stay comparable.
+QUERY_MODE = os.environ.get("PARAM_QUERY_MODE", "field")
 # 1,024 of the 2,048 dimensions: the model card reports under one point lost on MTEB Indic,
 # and the shared event API answers about twice as fast at this size (measured).
 DIM = int(os.environ.get("PARAM_DIM", "1024"))
@@ -45,7 +50,8 @@ def offline() -> bool:
 
 
 def _key(text: str, kind: Kind) -> str:
-    return hashlib.sha256(f"{MODEL}|{DIM}|{kind}|{text}".encode("utf-8")).hexdigest()
+    tag = kind if kind == "document" or QUERY_MODE == "prefix" else f"{kind}-field"
+    return hashlib.sha256(f"{MODEL}|{DIM}|{tag}|{text}".encode("utf-8")).hexdigest()
 
 
 def _db() -> sqlite3.Connection:
@@ -57,16 +63,20 @@ def _db() -> sqlite3.Connection:
 
 def _model_input(text: str, kind: Kind) -> str:
     # Model card: queries carry a task instruction, documents carry none.
-    return f"{QUERY_INSTRUCTION}: {text}" if kind == "query" else text
+    if kind == "query" and QUERY_MODE == "prefix":
+        return f"{QUERY_INSTRUCTION.rstrip('.')}: {text}"
+    return text
 
 
-def _request(inputs: list[str]) -> np.ndarray:
+def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
     global calls_made
     base = os.environ.get("PARAM_API_BASE", "").rstrip("/")
     key = os.environ.get("PARAM_API_KEY", "")
     if not base or not key:
         raise RuntimeError("Set PARAM_API_BASE and PARAM_API_KEY in .env")
     body = {"model": MODEL, "input": inputs, "dimensions": DIM}
+    if kind == "query" and QUERY_MODE == "field":
+        body["instruction"] = QUERY_INSTRUCTION
     delay = 2.0
     for attempt in range(40):  # the shared event API is often overloaded; wait it out
         try:
@@ -119,7 +129,7 @@ def embed_texts(texts: list[str], kind: Kind, batch_size: int = 32, progress: bo
         raise OfflineMiss(f"{len(missing)} text(s) not cached and OFFLINE=1")
     for i in range(0, len(missing), batch_size):
         part = missing[i : i + batch_size]
-        vecs = _request([_model_input(t, kind) for _, t in part])
+        vecs = _request([_model_input(t, kind) for _, t in part], kind)
         with con:
             con.executemany(
                 "INSERT OR REPLACE INTO v VALUES (?, ?)",

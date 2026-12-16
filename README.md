@@ -43,8 +43,8 @@ It **never writes new text.** Everything shown is a real KCC record. Phone numbe
 | where | when | what is sent | model |
 |---|---|---|---|
 | `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per indexed record, when the index is built (`scripts/build_index.py`) | the record's call summary + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`) | `"Retrieve text based on user query: " + question` | Param 2 Embedding |
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none in `OFFLINE=1` mode) | `"Retrieve text based on user query: " + question` (the query format from the model card) | Param 2 Embedding |
+| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`) | the question, with `instruction: "Retrieve text based on user query."` | Param 2 Embedding |
+| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none in `OFFLINE=1` mode) | the question, with `instruction: "Retrieve text based on user query."` in the request (the launch blog's recommended form) | Param 2 Embedding |
 
 That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere.
 - Script detection is a Unicode-range lookup.
@@ -66,7 +66,7 @@ question ──▶ Param 2 (query + instruction) ──▶ dot product with ever
 ```
 
 - **Cleaning (rules only):** drop weather and market-price calls (their answers expire), personal PM-Kisan status records, and empty, "NA" or contact-only answers. Remove exact duplicates and mask phone numbers and emails.
-- **Search:** dot product of L2-normalised vectors, as the model card specifies, with the card's query instruction on questions only.
+- **Search:** dot product of L2-normalised vectors, as the model card specifies. Questions carry the task instruction in the API's `instruction` field and documents carry none. BharatGen's launch blog says the instruction is "attended to but not pooled", so sending it as a field rather than pasting it into the text keeps the instruction words out of the question's vector. On our 300 real questions this measured slightly better (39.1% against 38.6%).
 - **Near-duplicate grouping:** answers whose vectors are almost identical (cosine ≥ 0.95) are shown once, with "asked N times".
 - **Offline mode:** `OFFLINE=1` serves everything from cached vectors, so the demo keeps working after the event API closes.
 
@@ -78,7 +78,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 | | top-5 results that are relevant | at least one relevant in top 5 |
 |---|---|---|
-| **Kisan Setu (Param 2)** | **38.6%** | **61.0%** |
+| **Kisan Setu (Param 2)** | **39.1%** | **62.0%** |
 | Keyword search (character n-gram TF-IDF) | 32.5% | 56.3% |
 | Keyword search (BM25) | 27.5% | 51.7% |
 
@@ -86,29 +86,39 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 | | top-5 relevant | paired gain over TF-IDF (95% CI) |
 |---|---|---|
-| **Kisan Setu (Param 2)** | **21.2%** | **+4.3 points** (+2.6 to +6.0) |
+| **Kisan Setu (Param 2)** | **21.3%** | **+4.4 points** (+2.7 to +6.2) |
 | Keyword search (TF-IDF) | 16.9% | |
 | Keyword search (BM25) | 15.0% | |
 | Random | 3.1% | |
 
 **In plain words:**
-- **Gains over keyword search:** on real questions Param 2 finds 19% more relevant answers than the best keyword search, and on Indian-script questions 25% more. The paired 95% intervals for both gains stay above zero.
-- **Across scripts:** when an Indian-script question may match only English records, Param 2 scores 17.9% against 13.0% for keyword search.
-- **Same crop, different problem** (hard negatives): 50% against 14%.
-- **Mixed Hindi-English questions:** 69% against 52%.
-- **Routing:** the query type is right for **65%** of questions, against 35% for always guessing the most common type.
+- **Gains over keyword search:** on real questions Param 2 finds 20% more relevant answers than the best keyword search, and on Indian-script questions 26% more. The paired 95% intervals for both gains stay above zero.
+- **Across scripts:** when an Indian-script question may match only English records, Param 2 scores 18.5% against 13.0% for keyword search.
+- **Same crop, different problem** (hard negatives): 54% against 14%.
+- **Mixed Hindi-English questions:** 72% against 52%.
+- **Routing:** the query type is right for **64%** of questions, against 35% for always guessing the most common type.
 - **Off-topic questions** (passport, cricket, recipes): **all 10** get "no reliable answer", and **all 40** farming stress questions are still answered. The cut-off is set on a separate dev part of the real questions.
 
 **Measured, but not used in the product:**
 - **Per-script centring and the CSLS hub penalty:** both made results worse.
 - **Neighbour-label boost:** adds +1.6 points, but it rewards the same labels the metric checks, so the gain may be partly built into the metric. It stays off. Results are reported both ways.
-- **Smaller vectors:** cutting them to 512 numbers costs 1.0 point and 256 costs 2.5. Param 2's Matryoshka vectors degrade gracefully.
+- **Smaller vectors:** cutting them to 512 numbers costs 1.1 points and 256 costs 2.2. Param 2's Matryoshka vectors degrade gracefully.
 
 **Limits:**
 - "Same crop and query type" stands in for "answers the same question", and is stricter or looser in places.
 - The stress tests are small and written by us.
 - Gujarati and Telugu score lowest and need more indexed records.
 - Old answers can be out of date, which is why the age and pesticide notes exist.
+
+## Why embeddings alone are enough here
+
+BharatGen's own farm assistant work ([Krishi Sathi, arXiv 2508.03719](https://arxiv.org/abs/2508.03719)) used a 12B instruction model to find a farmer's crop and intent, and a separate English embedding model for retrieval. Kisan Setu does the same two jobs with **Param 2 Embedding alone**:
+- intent and crop come from a vote of the nearest past calls;
+- retrieval runs across scripts.
+
+This plays to the model's measured strengths. The launch blog reports that Param 2 leads MTEB Indic on translation matching and classification.
+
+Kisan Setu also uses a source that work did not: the Kisan Call Centre archive.
 
 ## Rebuild everything
 

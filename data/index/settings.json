@@ -1,7 +1,7 @@
 {
- "abstain_below": 0.6343,
+ "abstain_below": 0.6306,
  "dup_threshold": 0.95,
  "centre": false,
  "label_boost": 0.0,
- "high_match": 0.8134
+ "high_match": 0.81
 }
