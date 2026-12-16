@@ -4,7 +4,7 @@
 
 Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embedding is the only AI model.** *Khoj* means "search": it finds real answers and never writes new ones.
 
-![Krishi Khoj: a Punjabi question about yellow rust in wheat returns past KCC answers written in Hindi, Gujarati and Punjabi](docs/screenshot.jpg)
+![Krishi Khoj: a Punjabi question about yellow rust in wheat returns past KCC answers written in Hindi and Gujarati](docs/screenshot.jpg)
 
 ## Try it in two commands (no API key needed)
 
