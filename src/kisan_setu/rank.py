@@ -75,18 +75,12 @@ def search(
     abstain_below: float | None = None,
     allowed: np.ndarray | None = None,
     pool: int = 60,
-    label_boost: float = 0.0,
 ) -> SearchResult:
     docs = index.vectors
     if centre:
         q = index.centred(q[None, :], [q_script])[0]
         docs = index.centred_docs
     scores = docs @ q
-    if label_boost:
-        # Small bonus for records whose query type matches the vote of the 15 nearest
-        # records (measured gain on held-out data; see reports/eval.md).
-        from kisan_setu.insight import label_boost as _boost
-        scores = _boost(scores[None, :], index.records["QueryType"].to_numpy(), lam=label_boost)[0]
     if allowed is not None:
         scores = np.where(allowed, scores, -np.inf)
     top = np.argpartition(-scores, min(pool, len(scores) - 1))[:pool]

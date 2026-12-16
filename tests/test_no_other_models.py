@@ -24,8 +24,17 @@ def test_no_banned_imports():
 
 def test_only_embed_module_calls_the_api():
     root = Path(__file__).resolve().parents[1]
-    for d in ["src", "app"]:
+    for d in ["src", "app", "scripts", "eval"]:
         for f in (root / d).rglob("*.py"):
             text = f.read_text(encoding="utf-8")
             if "/embeddings" in text:
                 assert f.name == "embed.py", f"{f} calls the embeddings endpoint directly"
+
+
+def test_only_embed_module_makes_http_calls():
+    root = Path(__file__).resolve().parents[1]
+    for d in ["src", "app", "scripts"]:
+        for f in (root / d).rglob("*.py"):
+            mods = IMPORT.findall(f.read_text(encoding="utf-8"))
+            if any(m.split(".")[0] in {"httpx", "requests", "urllib3", "aiohttp", "http"} for m in mods):
+                assert f.name == "embed.py", f"{f} makes HTTP calls; only embed.py may"

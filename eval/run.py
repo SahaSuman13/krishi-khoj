@@ -22,7 +22,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from kisan_setu import embed
 from kisan_setu.data import SCRIPT_NAMES
-from kisan_setu.insight import csls, hub_scores, label_boost, prf, route
+from eval.ablations import csls, hub_scores, prf
+from kisan_setu.insight import label_boost, route
 from kisan_setu.rank import script_means
 
 IDX = Path("data/index")
@@ -112,7 +113,7 @@ def main() -> None:
         m = metrics(label_boost(base[dev], qt_labels, lam=lam), rel[dev])["label_match@5"].mean()
         if m > best_dev:
             best_lam, best_dev = lam, m
-    methods[f"Param 2 + neighbour-label boost (λ={best_lam}, set on dev)"] = label_boost(base, qt_labels, lam=best_lam)
+    methods[f"Param 2 + neighbour-label boost (lambda={best_lam}, set on dev)"] = label_boost(base, qt_labels, lam=best_lam)
 
     table = {}
     for name, s in methods.items():
@@ -141,6 +142,28 @@ def main() -> None:
         sc = np.where(latin[None, :], methods[name], -np.inf)
         m = metrics(sc[test], rel[test] & latin[None, :])
         cross[name] = {k: ci(v) for k, v in m.items()}
+
+    # Real questions: call summaries of held-out records (mostly English), as users type them.
+    questions = {}
+    qpath = IDX / "eval_questions.parquet"
+    if qpath.exists():
+        qq = pd.read_parquet(qpath)
+        try:
+            qqv = embed.embed_texts(qq["QueryText"].tolist(), "query")
+        except embed.OfflineMiss:
+            qqv = None
+        if qqv is not None:
+            relq = relevance(recs, qq)
+            main_name_q = f"Param 2 ({vecs.shape[1]} dims)"
+            sq = {"Char n-gram TF-IDF": (tf.transform(qq["QueryText"].tolist()) @ D.T).toarray(),
+                  "BM25 (words)": np.stack([bm.get_scores(t.lower().split()) for t in qq["QueryText"]]),
+                  main_name_q: qqv @ vecs.T}
+            sq["Param 2 + neighbour-label boost (disclosed, off in product)"] = label_boost(sq[main_name_q], qt_labels, lam=best_lam)
+            for name, sc in sq.items():
+                questions[name] = {k: ci(v) for k, v in metrics(sc, relq).items()}
+            mq = metrics(sq[main_name_q], relq)["label_match@5"]
+            questions["_paired_vs_tfidf"] = ci(mq - metrics(sq["Char n-gram TF-IDF"], relq)["label_match@5"])
+            questions["_n"] = len(qq)
 
     # Per-script results for the main method on the test split.
     main_name = f"Param 2 ({vecs.shape[1]} dims)"
@@ -179,8 +202,20 @@ def main() -> None:
     # Abstain threshold: keep 90% of in-domain dev questions answered (10th percentile of
     # their top scores). Chosen on dev only, then checked on the separate test sets below.
     threshold = float(np.quantile(top_score, 0.10))
+    # Users type short questions, which score lower than long answers. When real questions
+    # exist, set the cut-off on the first 30% of them (their dev part): keep 98% answered.
+    qpath_ = IDX / "eval_questions.parquet"
+    if qpath_.exists():
+        try:
+            qv_ = embed.embed_texts(pd.read_parquet(qpath_)["QueryText"].tolist(), "query")
+            qtop = (qv_ @ vecs.T).max(axis=1)
+            threshold = float(np.quantile(qtop[: int(0.3 * len(qtop))], 0.02))
+        except embed.OfflineMiss:
+            pass
+    # "High" match label: lowest score band whose top-1 precision on dev is at least 0.45.
+    high = next((c["threshold"] for c in curve if c["top1_precision"] >= 0.45), curve[-1]["threshold"])
     Path("data/index/settings.json").write_text(json.dumps(
-        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False, "label_boost": best_lam}, indent=1))
+        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False, "label_boost": 0.0, "high_match": high}, indent=1))
 
     # Team-written stress tests: romanised, code-mixed, hard negatives, out-of-domain.
     extra = pd.read_csv(Path(__file__).with_name("extra_queries.csv"), keep_default_na=False)
@@ -223,7 +258,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "questions": questions, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
@@ -249,6 +284,15 @@ def render(o: dict) -> str:
               "| comparison | difference |", "|---|---|"]
     for name, t in o.get("paired", {}).items():
         lines.append(f"| {name} | {t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}] |")
+    qs_ = o.get("questions", {})
+    if qs_:
+        lines += ["", f"**Real questions:** {qs_['_n']} call summaries of held-out records (how questions are actually phrased, mostly English), "
+                  "same relevance rule.", "", "| method | label match @5 | hit @5 | MRR @10 |", "|---|---|---|---|"]
+        for name, m in qs_.items():
+            if not name.startswith("_"):
+                lines.append(f"| {name} | {f(m['label_match@5'])} | {f(m['hit@5'])} | {f(m['mrr@10'])} |")
+        t = qs_["_paired_vs_tfidf"]
+        lines.append(f"\nParam 2 minus TF-IDF on these questions: {t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}].")
     lines += ["", "**Cross-script only:** the same Indian-script questions searched against the English/romanised records alone, "
               "so a match cannot come from sharing the question's script.", "",
               "| method | label match @5 | hit @5 | MRR @10 |", "|---|---|---|---|"]
@@ -276,7 +320,7 @@ def render(o: dict) -> str:
         if "no_answer" in st:
             na = st["no_answer"]
             lines += ["", f"Out-of-domain questions (passport, cricket, recipes…): {na['abstained']:.0%} of {na['n']} correctly get "
-                      f"\"no reliable answer\" at the threshold {o['abstain_threshold']:.3f} chosen on dev; "
+                      f"\"no reliable answer\" at the threshold {o['abstain_threshold']:.3f} (set so 98% of real dev questions are answered); "
                       f"{na['answered_in_domain']:.0%} of the farming stress questions are still answered."]
     lines += ["", "**Where it fails (random sample of wrong top results, test split):**", ""]
     for x in o["failures"]:

@@ -26,6 +26,25 @@ DROP_QUERY_TYPES = {"Weather", "Market Information", "0", "3", ""}
 _CONTACT_ONLY = re.compile(
     r"^(please )?(contact|call|consult|visit|सम्पर्क|संपर्क)\b.{0,80}$", re.IGNORECASE
 )
+# Personal records (PM-Kisan status dumps with names, villages, account fragments) and
+# time-bound status or weather answers that slipped past the QueryType filter.
+_PERSONAL = re.compile(
+    r"farmer name|father name|aadha+r|registration status|account number|utr no|"
+    r"mobile number|home address|\bFTO\b|instal+ment|call after some", re.IGNORECASE)
+_WEATHER = re.compile(
+    r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|"
+    r"मौसम|बारिश|तापमान|வானிலை|ਮੌਸਮ|వాతావరణ|ವಾತಾವರಣ|আবহাওয়া|હવામાન", re.IGNORECASE)
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+# Phone numbers: 10-13 digit runs (with optional +91, spaces or dashes) and STD-style
+# numbers. Public toll-free helplines (1800...) are kept, because advisors give them out.
+_PHONE = re.compile(r"(?<!\d)(?!1800)(?:\+?91[-\s]?)?\d(?:[-\s]?\d){9,12}(?!\d)|(?<!\d)0\d{2,4}[-\s]\d{6,8}(?!\d)")
+
+
+def mask_contacts(text: str) -> str:
+    """Hide email addresses and phone numbers before anything is shown or stored."""
+    return _PHONE.sub("[phone hidden]", _EMAIL.sub("[email hidden]", text))
+
+
 _THANKS = re.compile(r"(thank|धन्यवाद|ધન્યવાદ|ਧੰਨਵਾਦ|நன்றி)", re.IGNORECASE)
 
 
@@ -56,6 +75,8 @@ def is_useful_answer(ans: str) -> bool:
         return False
     if _THANKS.search(ans) and len(ans) < 60:
         return False
+    if _PERSONAL.search(ans) or _WEATHER.search(ans):
+        return False
     return True
 
 
@@ -66,6 +87,8 @@ def load_clean(path: str = "data/raw/kcc.parquet") -> pd.DataFrame:
     for col in ("QueryText", "KccAns", "Crop", "QueryType", "StateName", "DistrictName", "Season", "Category"):
         df[col] = df[col].fillna("").map(norm)
     df = df[df["KccAns"].map(is_useful_answer)]
+    df["KccAns"] = df["KccAns"].map(mask_contacts)
+    df["QueryText"] = df["QueryText"].map(mask_contacts)
     df = df[df["QueryText"].str.len() >= 8]
     df["dedup_key"] = (df["QueryText"].str.lower() + "||" + df["KccAns"].str.lower())
     df = df.drop_duplicates("dedup_key").drop(columns="dedup_key")

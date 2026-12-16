@@ -1,82 +1,132 @@
 # Kisan Setu
 
-**Ask a farming question in any Indian language and get the expert answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
+**Ask a farming question in any Indian language and get the answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
 
-Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay) with **Param 2 Embedding as the only AI model**.
+Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embedding is the only AI model.**
+
+![Kisan Setu: a Punjabi question about yellow rust in wheat returns past KCC answers written in Hindi, Gujarati and Punjabi](docs/screenshot.jpg)
+
+## Try it in two commands (no API key needed)
+
+```bash
+uv sync
+OFFLINE=1 uv run streamlit run app/main.py
+```
+
+The index (4,854 records with their Param 2 vectors) and the vectors for every example question ship in `data/index/`, so the app runs from a fresh clone. Typing a *new* question needs the event API (see [Rebuild everything](#rebuild-everything)).
+
+## Who it is for
+
+A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farmer describes a problem in Marathi, Punjabi, Tamil or Hinglish. The advisor types it as heard and, in under a second, sees how colleagues across India have already answered the same problem. That includes answers logged in English or in another state's script, which keyword search can never reach.
 
 ## The problem
 
-India's Kisan Call Centres (KCC) have answered millions of farmer calls. Each call is logged with a short English summary and an advisor's answer, often written in Hindi, Tamil, Gujarati, Telugu, Punjabi or Bengali. That archive is a large store of practical, local advice, but it is split by language and script: an advisor in Maharashtra cannot keyword-search a Tamil answer about the same pest, and a Gujarati answer never matches an English query.
+India's Kisan Call Centres have answered millions of farmer calls. Each call is logged with a short summary and an advisor's answer, in English, Hindi, Tamil, Gujarati, Telugu, Punjabi, Bengali and more. That archive is a large store of practical, local advice, but it is split by language and script: a Gujarati answer never matches a Marathi query, and an advisor in Punjab cannot search a Tamil answer about the same pest.
 
-## What Kisan Setu does
+## What it does
 
-1. An advisor (or a farmer) types a question in any script: Marathi, Tamil, Hinglish, romanised Hindi or English.
-2. Kisan Setu finds the closest past expert answers across all scripts, shows each with its crop, state, season and date, and how many times the same answer was given.
-3. If nothing in the archive is close enough, it says so ("no reliable past answer") instead of showing a weak match.
+1. Type a question in any script or mix: Punjabi, Marathi, Tamil, romanised Hindi, Hinglish, English.
+2. It shows the closest past expert answers across all scripts. Each comes with its crop, district, state, date, and how many times the same answer was given.
+3. **Trust signals on every answer:**
+   - a High / Medium match label, from score bands measured on held-out data;
+   - a note when the answer is five or more years old;
+   - a warning when it names a pesticide whose registration must be checked before advising (monocrotophos, phorate, carbofuran and others);
+   - a note when the original answer was very brief.
+4. If nothing in the archive is close enough, it says **"no reliable past answer"** instead of showing a weak match.
+5. **Route to:** a vote of the 15 nearest past calls suggests the query type (plant protection, nutrient management, schemes, etc.) and the likely crop.
+6. **What farmers ask:** a map of the 40 main topics in the archive, each named by a real record at its centre.
 
-It **never writes new text**: everything shown is a real KCC record.
+It **never writes new text.** Everything shown is a real KCC record. Phone numbers and email addresses in old records are masked; public toll-free helplines (1800…) are kept.
 
 ## Model calls (every one)
 
 | where | when | what is sent | model |
 |---|---|---|---|
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per record, when the index is built (`scripts/build_index.py`) | the record's call summary + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
-| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per new question typed in the app | `"Retrieve text based on user query: " + question` (the query format from the model card) | Param 2 Embedding |
+| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per indexed record, when the index is built (`scripts/build_index.py`) | the record's call summary + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
+| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`) | `"Retrieve text based on user query: " + question` | Param 2 Embedding |
+| `src/kisan_setu/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none in `OFFLINE=1` mode) | `"Retrieve text based on user query: " + question` (the query format from the model card) | Param 2 Embedding |
 
-That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere in the product: script detection is a Unicode-range lookup, and ranking is arithmetic on Param 2 vectors. `tests/test_no_other_models.py` fails the build if any model library is imported, and checks that only `embed.py` talks to the API. Every vector is cached on disk, so a question asked twice costs one call, and the sidebar shows a live count of calls made.
+That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere.
+- Script detection is a Unicode-range lookup.
+- Ranking is **one pass**: the dot product of the question's Param 2 vector with every record's vector. There is no second-stage model and no re-ranking step.
+- Grouping near-duplicates, the "Route to" vote and the topic map are plain arithmetic on the same stored vectors.
+
+`tests/test_no_other_models.py` fails the build in either of two cases:
+- any file in `src/`, `app/`, `scripts/` or `eval/` imports a model library;
+- any file other than `embed.py` imports an HTTP client.
+
+Every vector is cached on disk, and the sidebar shows a live count of model calls.
 
 ## How it works
 
 ```
-KCC records ──clean──▶ Param 2 (documents) ──▶ vectors on disk
+KCC records ──clean (rules)──▶ Param 2 (documents) ──▶ vectors on disk
 question ──▶ Param 2 (query + instruction) ──▶ dot product with every record
-        ──▶ group near-identical answers ──▶ abstain if the best match is weak ──▶ results
+        ──▶ group near-identical answers ──▶ "no reliable answer" if the best match is weak ──▶ results
 ```
 
-- **Cleaning (rules only):** drop weather and market-price calls (their answers expire), empty, "NA" and contact-only answers, and exact duplicates.
-- **Search:** dot product of L2-normalised vectors, as the model card specifies.
-- **Near-duplicate grouping:** answers whose vectors are almost identical are shown once, with "asked N times".
-- **More like this:** neighbours of any result, from stored vectors, with no model call.
-- **Offline mode:** `OFFLINE=1` serves everything from the vector cache, so the demo keeps working after the event API closes.
+- **Cleaning (rules only):** drop weather and market-price calls (their answers expire), personal PM-Kisan status records, and empty, "NA" or contact-only answers. Remove exact duplicates and mask phone numbers and emails.
+- **Search:** dot product of L2-normalised vectors, as the model card specifies, with the card's query instruction on questions only.
+- **Near-duplicate grouping:** answers whose vectors are almost identical (cosine ≥ 0.95) are shown once, with "asked N times".
+- **Offline mode:** `OFFLINE=1` serves everything from cached vectors, so the demo keeps working after the event API closes.
 
 ## How well it works
 
-See [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors.
+Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors. A result counts as relevant when it has the **same crop and the same query type** that KCC staff gave the question's own record. No index record is ever used as a test question.
 
-**Headline results** on 537 held-out Indian-script KCC answers against 5,000 indexed records (label match @5 = share of the top 5 with the same crop and query type as KCC staff assigned; 95% bootstrap intervals):
+**1. Real questions** (300 held-out call summaries, phrased the way questions arrive):
 
-| | label match @5 | hit @5 |
+| | top-5 results that are relevant | at least one relevant in top 5 |
 |---|---|---|
-| Kisan Setu (Param 2 + neighbour-label boost) | **0.223** [0.195–0.254] | 0.380 |
-| Param 2, plain dot product | 0.208 [0.180–0.237] | 0.391 |
-| Character n-gram TF-IDF | 0.169 [0.145–0.194] | 0.367 |
-| BM25 | 0.150 [0.128–0.173] | 0.324 |
+| **Kisan Setu (Param 2)** | **38.6%** | **61.0%** |
+| Keyword search (character n-gram TF-IDF) | 32.5% | 56.3% |
+| Keyword search (BM25) | 27.5% | 51.7% |
 
-- Param 2 beats TF-IDF by +0.038 (paired 95% CI +0.022 to +0.055); the neighbour-label boost adds +0.016 (+0.007 to +0.025), so it is switched on.
-- Cross-script only (Indian-script question, English/romanised records): Param 2 0.174 vs TF-IDF 0.136.
-- Routing: query type predicted correctly for 65% of test questions (most-common-class guess: 35%).
-- Hard negatives (same crop, different problem): 0.50 vs 0.16 for TF-IDF; code-mixed questions: 0.69 vs 0.53.
-- All 10 off-topic questions (passport, cricket, recipes) get "no reliable answer" with a threshold chosen on the dev split; 82% of the farming stress questions are still answered.
+**2. Indian-script questions** (520 held-out answers in 8 scripts, searched against 4,854 records):
 
-**Tried and switched off, because they measured worse:** per-script centering and the CSLS hub penalty (both lowered label match). Cutting vectors to 512 numbers costs 0.010 label match; 256 costs 0.026.
+| | top-5 relevant | paired gain over TF-IDF (95% CI) |
+|---|---|---|
+| **Kisan Setu (Param 2)** | **21.2%** | **+4.3 points** (+2.6 to +6.0) |
+| Keyword search (TF-IDF) | 16.9% | |
+| Keyword search (BM25) | 15.0% | |
+| Random | 3.1% | |
 
-**Limits:** crop + query type is a proxy for "answers the same question"; the stress tests are small and written by us; Gujarati and Telugu score lowest and need more indexed records in those scripts.
+**In plain words:**
+- **Gains over keyword search:** on real questions Param 2 finds 19% more relevant answers than the best keyword search, and on Indian-script questions 25% more. The paired 95% intervals for both gains stay above zero.
+- **Across scripts:** when an Indian-script question may match only English records, Param 2 scores 17.9% against 13.0% for keyword search.
+- **Same crop, different problem** (hard negatives): 50% against 14%.
+- **Mixed Hindi-English questions:** 69% against 52%.
+- **Routing:** the query type is right for **65%** of questions, against 35% for always guessing the most common type.
+- **Off-topic questions** (passport, cricket, recipes): **all 10** get "no reliable answer", and **all 40** farming stress questions are still answered. The cut-off is set on a separate dev part of the real questions.
 
-## Run it
+**Measured, but not used in the product:**
+- **Per-script centring and the CSLS hub penalty:** both made results worse.
+- **Neighbour-label boost:** adds +1.6 points, but it rewards the same labels the metric checks, so the gain may be partly built into the metric. It stays off. Results are reported both ways.
+- **Smaller vectors:** cutting them to 512 numbers costs 1.0 point and 256 costs 2.5. Param 2's Matryoshka vectors degrade gracefully.
+
+**Limits:**
+- "Same crop and query type" stands in for "answers the same question", and is stricter or looser in places.
+- The stress tests are small and written by us.
+- Gujarati and Telugu score lowest and need more indexed records.
+- Old answers can be out of date, which is why the age and pesticide notes exist.
+
+## Rebuild everything
 
 ```bash
-uv sync
-cp .env.example .env          # add PARAM_API_KEY and PARAM_API_BASE
+cp .env.example .env          # add PARAM_API_KEY and PARAM_API_BASE (event API)
 uv run python scripts/build_index.py --n-latin 3000 --n-native 2000 --eval-per-script 100
-uv run python -m eval.run          # writes reports/eval.md and the measured thresholds
+uv run python scripts/apply_filters.py        # cleaning rules on the saved index; no model call
+uv run python scripts/build_question_set.py
+uv run python -m eval.run                     # writes reports/eval.md and the measured cut-offs
 uv run python scripts/build_topics.py
+uv run python scripts/export_query_cache.py
 uv run streamlit run app/main.py
-# after the API closes:
-OFFLINE=1 uv run streamlit run app/main.py
+uv run pytest -q
 ```
 
-## Credits
+## Credits and licences
 
-- **Data:** Kisan Call Centre (KCC) transcripts, Ministry of Agriculture & Farmers Welfare, published on the Open Government Data Platform India (data.gov.in), used under the Government Open Data License – India. Copy used: the Hugging Face mirror `Omegaindebt/Kisan_Call_Centre_Transcripts`.
-- **Model:** Param 2 Embedding by BharatGen.
-- **Libraries:** NumPy, pandas, PyArrow, httpx, python-dotenv, Streamlit; scikit-learn and rank-bm25 for the evaluation baselines only.
+- **Data:** Kisan Call Centre (KCC) query data from the Ministry of Agriculture & Farmers Welfare, published on the Open Government Data Platform India ([data.gov.in](https://data.gov.in)) under the [Government Open Data License – India](https://data.gov.in/government-open-data-license-india). The copy used is the Hugging Face mirror [`Omegaindebt/Kisan_Call_Centre_Transcripts`](https://huggingface.co/datasets/Omegaindebt/Kisan_Call_Centre_Transcripts). **Data files in `data/index/` remain under GODL-India, not the MIT licence.**
+- **Model:** [Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) by BharatGen, called through the event API.
+- **Libraries:** NumPy, pandas, PyArrow, httpx, python-dotenv, Streamlit. scikit-learn and rank-bm25 are used for the evaluation baselines only.
+- **Code:** MIT (see `LICENSE`).

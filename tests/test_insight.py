@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from kisan_setu.insight import csls, hub_scores, prf, route, topics
+from eval.ablations import csls, hub_scores, prf
+from kisan_setu.insight import route, topics
 
 
 def _unit(x):

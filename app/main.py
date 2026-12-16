@@ -25,17 +25,52 @@ def engine() -> Engine:
     return Engine(ROOT / "data" / "index")
 
 
+import re as _re
+from datetime import date as _date
+
+# Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
+# the notice only asks the advisor to confirm current registration before repeating advice.
+CHECK_MOLECULES = ["monocrotophos", "phorate", "triazophos", "methyl parathion", "carbofuran",
+                   "endosulfan", "मोनोक्रोटोफॉस", "फोरेट", "कार्बोफ्यूरान", "ट्रायजोफॉस"]
+_CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
+
+
+def match_label(score: float) -> str:
+    s = eng.settings
+    if s.get("high_match") and score >= s["high_match"]:
+        return "High match"
+    if s.get("abstain_below") and score >= s["abstain_below"]:
+        return "Medium match"
+    return "Low match"
+
+
 def card(hit, i: int) -> None:
     r = hit.row
     with st.container(border=True):
         top = st.columns([6, 2])
         top[0].markdown(f"**{i}. {r['QueryText']}**")
         top[1].markdown(
-            f"<div style='text-align:right'>match <b>{hit.score:.2f}</b></div>",
+            f"<div style='text-align:right'><b>{match_label(hit.score)}</b><br>"
+            f"<small>score {hit.score:.2f}</small></div>",
             unsafe_allow_html=True,
         )
         st.write(r["KccAns"])
-        meta = [r.get("Crop"), r.get("StateName"), r.get("Season"), str(r.get("CreatedOn", ""))[:10],
+        year = str(r.get("CreatedOn", ""))[:4]
+        age = _date.today().year - int(year) if year.isdigit() else None
+        notes = []
+        if age is not None and age >= 5:
+            notes.append(f"🕒 Given {age} years ago: check it still applies.")
+        hit_chem = _CHECK.search(r["KccAns"])
+        if hit_chem:
+            notes.append(f"⚠️ Names **{hit_chem.group(0)}**. Pesticide rules change: confirm it is currently "
+                         "registered for this crop (CIB&RC) before advising.")
+        if len(r["KccAns"]) < 40:
+            notes.append("Brief answer in the original record.")
+        for n in notes:
+            st.markdown(f"<small>{n}</small>", unsafe_allow_html=True)
+        season = r.get("Season") if r.get("Season") not in ("", "NA", "0", None) else ""
+        meta = [r.get("Crop"), r.get("DistrictName", "").title() if r.get("DistrictName") else "",
+                r.get("StateName"), season, str(r.get("CreatedOn", ""))[:10],
                 SCRIPT_NAMES.get(r["ans_script"], r["ans_script"])]
         line = " · ".join(m for m in meta if m)
         if hit.group_size > 1:
@@ -62,14 +97,12 @@ with tab_search:
             st.session_state["q"] = q
     query = st.text_input("Farmer's question", key="q", placeholder="Type in any language…")
     recs = eng.index.records
-    f1, f2, f3 = st.columns(3)
+    f1, f2 = st.columns(2)
     state = f1.selectbox("State", [""] + sorted(recs["StateName"].dropna().unique().tolist()))
     crop = f2.selectbox("Crop", [""] + recs["Crop"].value_counts().head(150).index.tolist())
-    centre = f3.toggle("Script-bias correction", value=eng.settings["centre"],
-                       help="Removes each script's average direction before matching. Measured in the evaluation tab.")
     if query:
         try:
-            ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop}, centre=centre)
+            ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop})
         except embed.OfflineMiss:
             st.warning("Live search needs the Param 2 API, which closed after the event. "
                        "Pick one of the example questions above.")

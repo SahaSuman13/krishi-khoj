@@ -1,12 +1,9 @@
 """Training-free extras computed from stored Param 2 vectors. No model runs here.
 
 - route(): predict a question's crop and query type by a similarity-weighted vote of its
-  nearest past records (k-nearest-neighbour classification), so a call can be routed to
+  nearest past records (a nearest-neighbour vote; no trained classifier), so a call can be routed to
   the right specialist even before an answer is chosen.
-- prf(): pseudo-relevance feedback (Rocchio): move the query towards the centre of its
-  top results, which often recovers records the first pass ranked just below the cut.
-- hub_scores() / csls(): penalise "hub" records that sit close to everything
-  (cross-domain similarity local scaling, Conneau et al. 2018).
+- label_boost(): measured in the evaluation only; it is off in the product.
 - topics(): spherical k-means over the archive; each topic is named by its most central
   real record (the medoid), never by generated text.
 """
@@ -38,30 +35,6 @@ def route(scores: np.ndarray, records: pd.DataFrame, k: int = 15,
             label, v = max(votes.items(), key=lambda kv: kv[1])
             out[f] = (label, v / max(sum(votes.values()), 1e-12))
     return out
-
-
-def prf(q: np.ndarray, docs: np.ndarray, m: int = 3, beta: float = 0.5) -> np.ndarray:
-    """Rocchio feedback for a batch of queries q (n, d) against docs (N, d)."""
-    s = q @ docs.T
-    top = np.argpartition(-s, m, axis=1)[:, :m]
-    centroid = docs[top].mean(axis=1)
-    return _normalise(q + beta * centroid)
-
-
-def hub_scores(docs: np.ndarray, k: int = 10, block: int = 2048) -> np.ndarray:
-    """Mean similarity of each record to its k nearest other records."""
-    r = np.empty(len(docs), dtype=np.float32)
-    for i in range(0, len(docs), block):
-        s = docs[i : i + block] @ docs.T
-        for j in range(s.shape[0]):
-            s[j, i + j] = -1.0
-        r[i : i + block] = np.sort(np.partition(s, -k, axis=1)[:, -k:], axis=1).mean(axis=1)
-    return r
-
-
-def csls(scores: np.ndarray, hubs: np.ndarray) -> np.ndarray:
-    """CSLS ranking score for query-document scores; the query term is constant per query."""
-    return 2 * scores - hubs[None, :] if scores.ndim == 2 else 2 * scores - hubs
 
 
 def topics(docs: np.ndarray, n_topics: int = 40, iters: int = 25, seed: int = 17) -> tuple[np.ndarray, np.ndarray]:
