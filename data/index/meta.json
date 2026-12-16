@@ -1,13 +1,13 @@
 {
   "model": "param2-embedding",
   "dim": 1024,
-  "rows": 352,
+  "rows": 640,
   "eval_queries": 761,
   "seed": 17,
   "seconds": 0.0,
   "model_calls": 0,
-  "built_at": "2026-12-16T19:28:20.960347+00:00",
+  "built_at": "2026-12-16T19:31:30.158218+00:00",
   "scripts": {
-    "Latn": 352
+    "Latn": 640
   }
 }

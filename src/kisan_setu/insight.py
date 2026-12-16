@@ -80,3 +80,20 @@ def topics(docs: np.ndarray, n_topics: int = 40, iters: int = 25, seed: int = 17
         for t in range(n_topics)
     ])
     return assign, medoids
+
+
+def label_boost(scores: np.ndarray, labels: np.ndarray, k: int = 15, lam: float = 0.05) -> np.ndarray:
+    """Add lam to records whose label matches the weighted vote of the query's k nearest records.
+
+    The vote uses only labels already stored with the archive records (set by KCC staff).
+    """
+    out = scores.copy()
+    for i in range(scores.shape[0]):
+        top = np.argpartition(-scores[i], k)[:k]
+        w = np.clip(scores[i, top], 0, None) ** 4
+        votes: dict[str, float] = defaultdict(float)
+        for lab, wt in zip(labels[top], w):
+            votes[lab] += wt
+        best = max(votes.items(), key=lambda kv: kv[1])[0]
+        out[i] += lam * (labels == best)
+    return out

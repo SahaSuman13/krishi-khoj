@@ -22,7 +22,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from kisan_setu import embed
 from kisan_setu.data import SCRIPT_NAMES
-from kisan_setu.insight import csls, hub_scores, prf, route
+from kisan_setu.insight import csls, hub_scores, label_boost, prf, route
 from kisan_setu.rank import script_means
 
 IDX = Path("data/index")
@@ -105,6 +105,14 @@ def main() -> None:
     q_prf = prf(qv, vecs)
     methods["Param 2 + feedback (Rocchio)"] = q_prf @ vecs.T
     methods["Param 2 + feedback + CSLS"] = csls(q_prf @ vecs.T, hubs)
+    # Neighbour-label boost: lambda picked on dev only, from a small grid.
+    qt_labels = recs["QueryType"].to_numpy()
+    best_lam, best_dev = 0.0, -1.0
+    for lam in (0.02, 0.05, 0.1):
+        m = metrics(label_boost(base[dev], qt_labels, lam=lam), rel[dev])["label_match@5"].mean()
+        if m > best_dev:
+            best_lam, best_dev = lam, m
+    methods[f"Param 2 + neighbour-label boost (λ={best_lam}, set on dev)"] = label_boost(base, qt_labels, lam=best_lam)
 
     table = {}
     for name, s in methods.items():
