@@ -1,0 +1,179 @@
+"""Evaluate Kisan Setu against simple baselines on held-out KCC records.
+
+Queries: native-script KCC answers that were never put in the index.
+A retrieved record counts as relevant when it has the same Crop and the same QueryType
+as the query's own record (labels assigned by KCC staff, not by us).
+
+Run: python -m eval.run   (uses cached vectors only; makes no model calls)
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+os.environ.setdefault("OFFLINE", "1")
+
+import numpy as np
+import pandas as pd
+from rank_bm25 import BM25Okapi
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+from kisan_setu import embed
+from kisan_setu.data import SCRIPT_NAMES
+from kisan_setu.rank import script_means
+
+IDX = Path("data/index")
+REPORTS = Path("reports")
+K = 5
+RNG = np.random.default_rng(17)
+
+
+def load():
+    vecs = np.load(IDX / "vectors.npy").astype(np.float32)
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    recs = pd.read_parquet(IDX / "records.parquet")
+    q = pd.read_parquet(IDX / "eval_queries.parquet")
+    qv = embed.embed_texts(q["KccAns"].tolist(), "query")
+    return vecs, recs, q, qv
+
+
+def relevance(recs: pd.DataFrame, q: pd.DataFrame) -> np.ndarray:
+    doc_lab = (recs["Crop"] + "|" + recs["QueryType"]).to_numpy()
+    q_lab = (q["Crop"] + "|" + q["QueryType"]).to_numpy()
+    return q_lab[:, None] == doc_lab[None, :]
+
+
+def metrics(scores: np.ndarray, rel: np.ndarray) -> dict[str, np.ndarray]:
+    top = np.argsort(-scores, axis=1)[:, :10]
+    r = np.take_along_axis(rel, top, axis=1)
+    p5 = r[:, :K].mean(axis=1)
+    hit5 = r[:, :K].any(axis=1).astype(float)
+    first = np.where(r.any(axis=1), r.argmax(axis=1) + 1, np.inf)
+    mrr = np.where(np.isfinite(first), 1.0 / first, 0.0)
+    return {"label_match@5": p5, "hit@5": hit5, "mrr@10": mrr, "top1": r[:, 0].astype(float)}
+
+
+def ci(x: np.ndarray, n: int = 1000) -> tuple[float, float, float]:
+    boots = [x[RNG.integers(0, len(x), len(x))].mean() for _ in range(n)]
+    return float(x.mean()), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
+
+
+def trunc(v: np.ndarray, d: int) -> np.ndarray:
+    v = v[:, :d]
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def centred(v: np.ndarray, scripts, means) -> np.ndarray:
+    out = v.copy()
+    arr = np.asarray(scripts)
+    for s in set(scripts):
+        out[arr == s] -= means.get(s, means["__all__"])
+    return out / np.linalg.norm(out, axis=1, keepdims=True)
+
+
+def main() -> None:
+    vecs, recs, q, qv = load()
+    rel = relevance(recs, q)
+    test = (q["split"] == "test").to_numpy()
+    dev = ~test
+    docs_text = recs["doc"].tolist()
+    q_text = q["KccAns"].tolist()
+
+    methods: dict[str, np.ndarray] = {}
+    # Random ranking: the chance level for this label space.
+    methods["Random"] = RNG.random(rel.shape)
+    tf = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=2, sublinear_tf=True)
+    D = tf.fit_transform(docs_text)
+    methods["Char n-gram TF-IDF"] = (tf.transform(q_text) @ D.T).toarray()
+    bm = BM25Okapi([t.lower().split() for t in docs_text])
+    methods["BM25 (words)"] = np.stack([bm.get_scores(t.lower().split()) for t in q_text])
+    methods[f"Param 2 ({vecs.shape[1]} dims)"] = qv @ vecs.T
+    for d in (512, 256):
+        if d < vecs.shape[1]:
+            methods[f"Param 2 ({d} dims)"] = trunc(qv, d) @ trunc(vecs, d).T
+    means = script_means(vecs, recs["ans_script"].tolist())
+    methods["Param 2 + script centering"] = (
+        centred(qv, q["ans_script"], means) @ centred(vecs, recs["ans_script"], means).T
+    )
+
+    table = {}
+    for name, s in methods.items():
+        m = metrics(s[test], rel[test])
+        table[name] = {k: ci(v) for k, v in m.items()}
+
+    # Per-script results for the main method on the test split.
+    main_name = f"Param 2 ({vecs.shape[1]} dims)"
+    lex_name = "Char n-gram TF-IDF"
+    per_script = {}
+    for sc, g in q[test].groupby("ans_script"):
+        ix = g.index.to_numpy()
+        per_script[sc] = {
+            "n": len(ix),
+            "param2": float(metrics(methods[main_name][ix], rel[ix])["label_match@5"].mean()),
+            "tfidf": float(metrics(methods[lex_name][ix], rel[ix])["label_match@5"].mean()),
+        }
+
+    # Abstain threshold, chosen on the dev split only.
+    s_dev = methods[main_name][dev]
+    top_score = s_dev.max(axis=1)
+    top1 = metrics(s_dev, rel[dev])["top1"]
+    curve = []
+    for t in np.quantile(top_score, np.linspace(0, 0.9, 10)):
+        keep = top_score >= t
+        curve.append({"threshold": round(float(t), 4), "coverage": float(keep.mean()),
+                      "top1_precision": float(top1[keep].mean())})
+
+    # Failure cases: test queries where Param 2's top result has the wrong labels.
+    s_test = methods[main_name][test]
+    qt = q[test].reset_index(drop=True)
+    best = s_test.argmax(axis=1)
+    wrong = [i for i in range(len(qt)) if not rel[test][i, best[i]]]
+    fails = []
+    for i in RNG.choice(wrong, size=min(5, len(wrong)), replace=False):
+        d = recs.iloc[best[i]]
+        fails.append({"query": qt.loc[i, "KccAns"][:160], "query_labels": f"{qt.loc[i, 'Crop']} / {qt.loc[i, 'QueryType']}",
+                      "top_result": d["doc"][:160], "result_labels": f"{d['Crop']} / {d['QueryType']}",
+                      "score": round(float(s_test[i, best[i]]), 3)})
+
+    out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
+           "methods": table, "per_script": per_script, "abstain_curve_dev": curve, "failures": fails}
+    REPORTS.mkdir(exist_ok=True)
+    (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
+    print(render(out))
+
+
+def render(o: dict) -> str:
+    f = lambda t: f"{t[0]:.3f} [{t[1]:.3f}–{t[2]:.3f}]"
+    lines = [
+        "## How well it works",
+        "",
+        f"**Test set:** {o['test_queries']} held-out Kisan Call Centre answers written in Indian scripts "
+        f"(never in the index), searched against {o['index_rows']:,} indexed records. "
+        "A result is relevant when it has the same crop **and** the same query type as the query's own "
+        "record, as labelled by KCC staff. Square brackets: 95% bootstrap confidence interval.",
+        "",
+        "| method | label match @5 | hit @5 | MRR @10 |",
+        "|---|---|---|---|",
+    ]
+    for name, m in o["methods"].items():
+        lines.append(f"| {name} | {f(m['label_match@5'])} | {f(m['hit@5'])} | {f(m['mrr@10'])} |")
+    lines += ["", "**By script (label match @5, test split):**", "", "| script | queries | Param 2 | char TF-IDF |", "|---|---|---|---|"]
+    for sc, r in sorted(o["per_script"].items(), key=lambda kv: -kv[1]["n"]):
+        lines.append(f"| {SCRIPT_NAMES.get(sc, sc)} | {r['n']} | {r['param2']:.3f} | {r['tfidf']:.3f} |")
+    lines += ["", "**Saying \"no reliable answer\" (dev split):** raising the threshold trades coverage for precision.", "",
+              "| threshold | questions answered | top-1 precision |", "|---|---|---|"]
+    for c in o["abstain_curve_dev"]:
+        lines.append(f"| {c['threshold']:.3f} | {c['coverage']:.0%} | {c['top1_precision']:.3f} |")
+    lines += ["", "**Where it fails (random sample of wrong top results, test split):**", ""]
+    for x in o["failures"]:
+        lines.append(f"- *{x['query']}* ({x['query_labels']}) → {x['top_result']} ({x['result_labels']}, score {x['score']})")
+    lines += ["", "Limits: crop + query type is a proxy for \"answers the same question\"; two records can share labels "
+              "and still differ, or differ in labels and still help. Baselines run only in this evaluation, never in the app."]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    main()
