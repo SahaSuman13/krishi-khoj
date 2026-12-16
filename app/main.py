@@ -9,6 +9,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "app"))
 
 from kisan_setu import embed  # noqa: E402
 from kisan_setu.data import SCRIPT_NAMES  # noqa: E402
@@ -16,19 +17,7 @@ from kisan_setu.engine import Engine  # noqa: E402
 
 st.set_page_config(page_title="Kisan Setu", page_icon="🌾", layout="wide")
 
-# Example questions typed by the team, in several scripts. They are inputs, not results.
-PRESETS = [
-    ("मराठी", "सोयाबीनची पाने पिवळी का होतात?"),
-    ("हिन्दी", "गेहूं में दीमक का नियंत्रण कैसे करें?"),
-    ("தமிழ்", "நெல்லில் தண்டு துளைப்பான் கட்டுப்பாடு எப்படி?"),
-    ("ગુજરાતી", "કપાસમાં ગુલાબી ઈયળનું નિયંત્રણ કેવી રીતે કરવું?"),
-    ("ਪੰਜਾਬੀ", "ਕਣਕ ਵਿੱਚ ਪੀਲੀ ਕੁੰਗੀ ਦੀ ਰੋਕਥਾਮ ਕਿਵੇਂ ਕਰੀਏ?"),
-    ("తెలుగు", "మిరపలో తామర పురుగు నివారణ ఎలా?"),
-    ("বাংলা", "ধানের পাতা পোড়া রোগের প্রতিকার কী?"),
-    ("Hinglish", "PM Kisan ka paisa nahi aaya, status kaise check kare"),
-    ("Romanised", "gehu me patta peela ho raha hai kya dale"),
-    ("English", "how to control fruit borer in tomato"),
-]
+from presets import PRESETS  # noqa: E402
 
 
 @st.cache_resource

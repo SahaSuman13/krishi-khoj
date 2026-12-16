@@ -29,6 +29,9 @@ DIM = int(os.environ.get("PARAM_DIM", "1024"))
 Kind = Literal["query", "document"]
 
 _CACHE_PATH = Path(os.environ.get("KISAN_CACHE", "data/cache/vectors.sqlite"))
+# Read-only cache shipped in the repo: vectors for the example and evaluation questions,
+# so the demo and the evaluation run after the event API has closed.
+_SHIPPED = Path("data/index/queries.sqlite")
 _lock = threading.Lock()
 calls_made = 0  # model calls made by this process, shown in the UI
 
@@ -104,6 +107,11 @@ def embed_texts(texts: list[str], kind: Kind, batch_size: int = 32, progress: bo
         q = f"SELECT k, vec FROM v WHERE k IN ({','.join('?' * len(chunk))})"
         for k, blob in con.execute(q, chunk):
             out[k] = np.frombuffer(blob, dtype=np.float32)
+        if _SHIPPED.exists():
+            shipped = sqlite3.connect(_SHIPPED)
+            for k, blob in shipped.execute(q, chunk):
+                out.setdefault(k, np.frombuffer(blob, dtype=np.float32))
+            shipped.close()
     missing = [(k, t) for k, t in zip(keys, texts) if k not in out]
     missing = list(dict(missing).items())
     if missing and offline():
