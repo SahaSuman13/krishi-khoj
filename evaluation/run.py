@@ -4,7 +4,7 @@ Queries: native-script KCC answers that were never put in the index.
 A retrieved record counts as relevant when it has the same Crop and the same QueryType
 as the query's own record (labels assigned by KCC staff, not by us).
 
-Run: python -m eval.run   (uses cached vectors only; makes no model calls)
+Run: python -m evaluation.run   (uses cached vectors only; makes no model calls)
 """
 
 from __future__ import annotations
@@ -22,13 +22,13 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from krishi_khoj import embed
 from krishi_khoj.data import SCRIPT_NAMES
-from eval.ablations import csls, hub_scores, prf
+from evaluation.ablations import csls, hub_scores, prf
 from krishi_khoj.insight import label_boost, route
 from krishi_khoj.rank import script_means
 from krishi_khoj.store import load_vectors, save_vectors
 
 IDX = Path("data/index")
-REPORTS = Path("reports")
+REPORTS = Path("evaluation/results")
 K = 5
 RNG = np.random.default_rng(17)
 

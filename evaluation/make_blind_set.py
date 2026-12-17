@@ -1,7 +1,7 @@
 """Build a blind grading set: for sampled held-out questions, the top 3 results of Param 2
 and of character n-gram TF-IDF, pooled, de-duplicated and shuffled, with the source hidden.
 
-Writes eval/blind_set.csv (what the grader sees) and eval/blind_key.csv (which system
+Writes evaluation/blind_set.csv (what the grader sees) and evaluation/blind_key.csv (which system
 returned each item, opened only after grading). Uses stored vectors; no model call.
 """
 
@@ -44,6 +44,6 @@ for i, q in qq.iterrows():
                      "result_answer": r["KccAns"][:400], "crop": r["Crop"], "state": r["StateName"],
                      "grade_0_1_2": ""})
         key.append({"item": item, "systems": "+".join(sorted(items[j]))})
-pd.DataFrame(rows).to_csv("eval/blind_set.csv", index=False, encoding="utf-8-sig")
-pd.DataFrame(key).to_csv("eval/blind_key.csv", index=False)
+pd.DataFrame(rows).to_csv("evaluation/blind_set.csv", index=False, encoding="utf-8-sig")
+pd.DataFrame(key).to_csv("evaluation/blind_key.csv", index=False)
 print(len(qq), "questions,", len(rows), "items to grade")

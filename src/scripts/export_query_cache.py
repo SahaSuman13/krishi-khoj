@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "app"))
 from krishi_khoj import embed  # noqa: E402
 
 texts = pd.read_parquet("data/index/eval_queries.parquet")["KccAns"].tolist()
 texts += pd.read_parquet("data/index/eval_questions.parquet")["QueryText"].tolist()
-texts += pd.read_csv("eval/extra_queries.csv", keep_default_na=False)["query"].tolist()
+texts += pd.read_csv("evaluation/extra_queries.csv", keep_default_na=False)["query"].tolist()
 from presets import PRESETS  # noqa: E402
 
 texts += [q for _, q in PRESETS]

@@ -1,7 +1,7 @@
 """Save an index from data/cache/grow_plan.parquet using only vectors already cached.
 
-No model call (OFFLINE=1). Run scripts/apply_filters.py afterwards to apply the cleaning
-rules and refresh meta.json, then eval.run, build_topics and export_query_cache.
+No model call (OFFLINE=1). Run src/scripts/apply_filters.py afterwards to apply the cleaning
+rules and refresh meta.json, then evaluation.run, build_topics and export_query_cache.
 """
 
 import json
@@ -29,6 +29,6 @@ idx.to_parquet(IDX / "records.parquet")
 meta = json.loads((IDX / "meta.json").read_text(encoding="utf-8"))
 meta.update({"rows": len(idx), "rows_embedded": len(idx), "built_at": datetime.now(timezone.utc).isoformat(),
              "scripts": {k: int(v) for k, v in idx["ans_script"].value_counts().items()},
-             "build": "scripts/grow_index.py + scripts/snapshot_grown.py"})
+             "build": "src/scripts/grow_index.py + src/scripts/snapshot_grown.py"})
 (IDX / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
 print("snapshot", len(idx), meta["scripts"])

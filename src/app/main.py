@@ -14,9 +14,9 @@ os.environ.setdefault("PARAM_DEADLINE", "30")  # an advisor waits at most ~30 s,
 os.environ.setdefault("PARAM_TIMEOUT", "20")
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "app"))
+sys.path.insert(0, str(ROOT / "src" / "app"))
 
 from krishi_khoj import embed  # noqa: E402
 from krishi_khoj.data import SCRIPT_NAMES  # noqa: E402
@@ -110,9 +110,9 @@ st.markdown(
 tab_search, tab_topics, tab_eval, tab_how = st.tabs(["Search", "What farmers ask", "How well it works", "How it works"])
 
 with tab_search:
-    cols = st.columns(5)
+    cols = st.columns(6)
     for i, (label, q) in enumerate(PRESETS):
-        if cols[i % 5].button(label, use_container_width=True, key=f"p{i}"):
+        if cols[i % 6].button(label, use_container_width=True, key=f"p{i}"):
             st.session_state["q"] = q
     query = st.text_input("Farmer's question", key="q", placeholder="Type in any language…")
     if embed.BACKEND == "local":
@@ -182,7 +182,7 @@ with tab_topics:
         st.info("Topic map not built yet.")
 
 with tab_eval:
-    rep = ROOT / "reports" / "eval.md"
+    rep = ROOT / "evaluation" / "results" / "eval.md"
     st.markdown(rep.read_text(encoding="utf-8") if rep.exists() else "Evaluation report not built yet.")
 
 with tab_how:

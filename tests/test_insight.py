@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from eval.ablations import csls, hub_scores, prf
+from evaluation.ablations import csls, hub_scores, prf
 from krishi_khoj.insight import route, topics
 
 

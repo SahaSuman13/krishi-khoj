@@ -1,6 +1,6 @@
 """Build the search index: sample cleaned KCC records, embed them with Param 2, save to disk.
 
-Usage: python scripts/build_index.py --n-latin 16000 --n-native 8000
+Usage: python src/scripts/build_index.py --n-latin 16000 --n-native 8000
 """
 
 from __future__ import annotations

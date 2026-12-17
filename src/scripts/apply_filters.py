@@ -47,6 +47,6 @@ meta["rows_embedded"] = meta.get("rows_embedded", meta.get("rows"))
 meta["rows"] = int(len(recs))
 meta["scripts"] = {k: int(v) for k, v in recs["ans_script"].value_counts().items()}
 meta["eval_queries"] = int(qk.sum())
-meta["cleaning"] = "scripts/apply_filters.py: personal-status, weather and contact rules; contacts masked"
+meta["cleaning"] = "src/scripts/apply_filters.py: personal-status, weather and contact rules; contacts masked"
 meta_path.write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
 print("meta.json updated:", meta["rows"], "rows")

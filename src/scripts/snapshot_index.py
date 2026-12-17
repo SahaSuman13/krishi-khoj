@@ -1,7 +1,7 @@
 """Save an index from the vectors already cached, without any model call.
 
 Lets the app and evaluation run while a long build is still embedding.
-Usage: python scripts/snapshot_index.py --n-latin 3000 --n-native 2000
+Usage: python src/scripts/snapshot_index.py --n-latin 3000 --n-native 2000
 """
 
 import argparse

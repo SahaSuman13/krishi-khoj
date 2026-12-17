@@ -9,7 +9,7 @@ BANNED = [
     "langid", "fasttext", "spacy", "stanza", "polyglot", "ollama", "llama_cpp",
     "vllm", "tensorflow", "keras", "jax", "gensim",
 ]
-PRODUCT_DIRS = ["src", "app", "scripts", "eval"]
+PRODUCT_DIRS = ["src", "evaluation"]
 IMPORT = re.compile(r"^\s*(?:from|import)\s+([\w.]+)", re.MULTILINE)
 # The one file allowed to run model weights locally: it may load only Param 2 Embedding.
 LOCAL_RUNNER = "local_param2.py"
@@ -29,7 +29,7 @@ def test_no_banned_imports():
 
 def test_only_embed_module_calls_the_api():
     root = Path(__file__).resolve().parents[1]
-    for d in ["src", "app", "scripts", "eval"]:
+    for d in PRODUCT_DIRS:
         for f in (root / d).rglob("*.py"):
             text = f.read_text(encoding="utf-8")
             if "/embeddings" in text:
@@ -38,7 +38,7 @@ def test_only_embed_module_calls_the_api():
 
 def test_only_embed_module_makes_http_calls():
     root = Path(__file__).resolve().parents[1]
-    for d in ["src", "app", "scripts", "eval"]:
+    for d in PRODUCT_DIRS:
         for f in (root / d).rglob("*.py"):
             mods = IMPORT.findall(f.read_text(encoding="utf-8"))
             if any(m.split(".")[0] in {"httpx", "requests", "urllib3", "aiohttp", "http"} for m in mods):

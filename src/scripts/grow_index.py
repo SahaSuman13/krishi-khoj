@@ -2,7 +2,7 @@
 
 Keeps the evaluation sets held out (their record ids and exact question texts are excluded),
 writes the target plan to data/cache/grow_plan.parquet, then embeds documents in chunks.
-Every vector is cached, so scripts/snapshot_grown.py can save an index at any point.
+Every vector is cached, so src/scripts/snapshot_grown.py can save an index at any point.
 """
 
 import pandas as pd

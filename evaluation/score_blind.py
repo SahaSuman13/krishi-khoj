@@ -1,4 +1,4 @@
-"""Score the blind grades: join eval/blind_set.csv (graded) with eval/blind_key.csv.
+"""Score the blind grades: join evaluation/blind_set.csv (graded) with evaluation/blind_key.csv.
 
 Grades: 0 = does not help with the question, 1 = related but not the same problem,
 2 = answers the same problem. Reports, per system, the mean grade of its top 3 and the
@@ -8,8 +8,8 @@ share of questions with at least one grade-2 result, with paired bootstrap inter
 import numpy as np
 import pandas as pd
 
-g = pd.read_csv("eval/blind_set.csv", encoding="utf-8-sig")
-k = pd.read_csv("eval/blind_key.csv")
+g = pd.read_csv("evaluation/blind_set.csv", encoding="utf-8-sig")
+k = pd.read_csv("evaluation/blind_key.csv")
 d = g.merge(k, on="item")
 d = d[d["grade_0_1_2"].astype(str).str.strip().isin(["0", "1", "2"])]
 d["grade"] = d["grade_0_1_2"].astype(int)

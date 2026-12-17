@@ -69,6 +69,23 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Some Tamil records store "கேள்வி: <question> பதில்: <answer>" in the answer field. The
+# question part made these records match many unrelated questions (a hub), so only the
+# answer after "பதில்" (answer) is kept and embedded.
+_QA_PREFIX = re.compile(r"^\s*கேள்வி\s*[:：.\-]?.*?பதில்\s*[:：.\-]?\s*", re.DOTALL)
+
+
+def strip_qa_prefix(ans: str) -> str:
+    out = _QA_PREFIX.sub("", ans, count=1)
+    return out.strip() if out.strip() else ans
+
+
+def is_contact_heavy(ans: str) -> bool:
+    """Mostly a referral to a person's (masked) phone number, not advice."""
+    rest = ans.replace("[phone hidden]", "").replace("[email hidden]", "")
+    return "[phone hidden]" in ans and len(rest.strip()) < 80
+
+
 def is_useful_answer(ans: str) -> bool:
     if len(ans) < 15 or ans.upper() in {"NA", "N/A", "NONE", "NIL"}:
         return False
