@@ -97,6 +97,27 @@ _LIVE = re.compile(
     r"मेरी किस्त|मेरा पैसा|मेरा आवेदन|मेरा क्लेम|आधार लिंक|भुगतान कब|आज का मौसम|आज का भाव|अभी बारिश", re.IGNORECASE)
 
 
+# Corrections: "not termite, it is yellow rust" / "termite nahi, yellow rust hai" /
+# "दीमक नहीं, पीला रतुआ है". An embedding sees both pest names, so the excluded one is cut
+# before the question is embedded. Only the explicit "not X, (it is|but) Y" shape is cut:
+# "seeds not germinating" has no correction clause and stays as typed.
+_CORRECTION = [
+    re.compile(r"\b(?:it\s+is\s+|it'?s\s+|its\s+)?not\s+(?:the\s+|a\s+)?[^,.;:!?]{1,40}?\s*[,;:]?\s*"
+               r"(?:but\s+)?(?:it\s+is|it'?s|its|actually|rather|instead|but)\b\s*", re.IGNORECASE),
+    re.compile(r"(?:\b(?!(?:me|mein|main|ki|ka|ke|mai)\b)[^\s,.;:]+\s+){1,3}(?:nahi|nahin)(?:\s+hai)?\s*[,;:]\s*",
+               re.IGNORECASE),
+    re.compile(r"(?:(?<![^\s,])(?!(?:में|की|का|के)(?:\s|$))[^\s,.;:।]+\s+){1,3}नहीं(?:\s+है)?\s*[,;:।]\s*"),
+]
+
+
+def drop_excluded(text: str) -> str:
+    """Remove a problem the farmer explicitly rules out ("not X, it is Y" -> "Y")."""
+    out = text
+    for p in _CORRECTION:
+        out = p.sub(" ", out, count=1)
+    return " ".join(out.split()).strip(" ,;:") or text
+
+
 def live_request(text: str) -> bool:
     """The question asks for live or personal information (today's weather or price, the
     farmer's own payment, claim or application) that past KCC answers cannot verify."""

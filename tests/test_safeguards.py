@@ -119,3 +119,12 @@ def test_more_spellings_flagged():
     assert "triazophos" in pesticides_to_check("Hostathion 2 ml per litre")
     assert "methyl parathion" in pesticides_to_check("Folidol dust")
     assert status("chlorpyrifos").startswith("restricted")
+
+
+def test_correction_cut_and_live_requests():
+    from krishi_khoj.data import drop_excluded, live_request
+    assert drop_excluded("Wheat, not termite, it is yellow rust") == "Wheat, yellow rust"
+    assert drop_excluded("गेहूं में दीमक नहीं, पीला रतुआ है") == "गेहूं में पीला रतुआ है"
+    assert drop_excluded("seeds not germinating in paddy") == "seeds not germinating in paddy"
+    assert live_request("Has my PM-Kisan payment been credited?")
+    assert not live_request("How to control yellow rust in wheat")

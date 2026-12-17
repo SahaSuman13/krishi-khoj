@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from krishi_khoj import embed
-from krishi_khoj.data import script_of, usable_mask
+from krishi_khoj.data import drop_excluded, script_of, usable_mask
 from krishi_khoj.insight import route
 from krishi_khoj.rank import Index, SearchResult, answer_groups, script_means, search
 from krishi_khoj.safety import pesticides_to_check, status
@@ -82,7 +82,8 @@ class Engine:
              centre: bool | None = None) -> Answer:
         t = time.time()
         before = embed.calls_made
-        q = embed.embed_texts([text], "query")[0]
+        # A problem the farmer explicitly rules out ("not X, it is Y") is cut before embedding.
+        q = embed.embed_texts([drop_excluded(text)], "query")[0]
         allowed = None
         if filters:
             recs = self.index.records
