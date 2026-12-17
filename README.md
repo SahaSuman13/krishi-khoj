@@ -73,7 +73,7 @@ A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farme
 2. **Trust signals on every answer:**
    - the raw similarity, labelled "close in meaning". It measures meaning, not correctness;
    - a note when the answer is five or more years old;
-   - a warning when it names a pesticide whose current registration must be checked: monocrotophos, phorate, carbofuran, dichlorvos, carbaryl, phosphamidon, benomyl, dicofol, aluminium phosphide and others, including common spellings and brand names;
+   - a warning when it names a pesticide whose current registration must be checked: monocrotophos, phorate, carbofuran, dichlorvos (DDVP), triazophos, carbaryl, phosphamidon, aluminium phosphide, methyl parathion, endosulfan, benomyl, dicofol. Names are matched in English and in Hindi, Gujarati, Punjabi, Tamil, Telugu and Bengali spellings taken from the records (`src/krishi_khoj/safety.py`). 1,176 of the 68,751 records are flagged;
    - a note when the original answer is brief.
 3. **"No reliable past answer"** in either of two cases:
    - the best match is below a similarity cut-off;

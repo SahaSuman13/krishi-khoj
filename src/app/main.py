@@ -37,11 +37,7 @@ from datetime import date as _date
 
 # Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
 # the notice only asks the advisor to confirm current registration before repeating advice.
-CHECK_MOLECULES = ["monocrotophos", "monocrotofos", "phorate", "phoret", "thimet", "furadan",
-                   "dichlorvos", "ddvp", "nuvan", "carbaryl", "phosphamidon", "benomyl", "dicofol",
-                   "celphos", "aluminium phosphide", "aluminum phosphide", "डाइक्लोरवास", "कार्बेरिल", "triazophos", "methyl parathion", "carbofuran",
-                   "endosulfan", "मोनोक्रोटोफॉस", "फोरेट", "कार्बोफ्यूरान", "ट्रायजोफॉस"]
-_CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
+from krishi_khoj.safety import pesticides_to_check  # noqa: E402
 
 
 def _esc(text) -> str:
@@ -78,9 +74,9 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
         notes = []
         if age is not None and age >= 5:
             notes.append(f"🕒 Given {age} years ago: check it still applies.")
-        hit_chem = _CHECK.search(r["KccAns"])
-        if hit_chem:
-            notes.append(f"⚠️ Names **{hit_chem.group(0)}**. Pesticide rules change: confirm it is currently "
+        chems = pesticides_to_check(r["KccAns"])
+        if chems:
+            notes.append(f"⚠️ Names **{', '.join(chems)}**. Pesticide rules change: confirm it is currently "
                          "registered for this crop (CIB&RC) before advising.")
         if len(r["KccAns"]) < 40:
             notes.append("Brief answer in the original record.")

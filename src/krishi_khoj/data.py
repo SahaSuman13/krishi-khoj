@@ -120,6 +120,12 @@ def load_clean(path: str = "data/raw/kcc.parquet") -> pd.DataFrame:
     return df
 
 
+def summary_text(row: pd.Series) -> str:
+    """The call summary alone, with the crop: names the exact problem asked about."""
+    crop = f" ({row['Crop']})" if row["Crop"] and row["Crop"] not in row["QueryText"] else ""
+    return f"{row['QueryText']}{crop}"
+
+
 def doc_text(row: pd.Series) -> str:
     """The text we embed for a record: the call summary plus the expert answer."""
     crop = f" ({row['Crop']})" if row["Crop"] and row["Crop"] not in row["QueryText"] else ""

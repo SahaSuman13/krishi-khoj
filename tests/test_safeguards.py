@@ -40,3 +40,14 @@ def test_routing_ignores_records_below_cutoff():
     assert np.isfinite(gated).sum() == 1  # the product needs >= 3 such records to suggest a route
     ungated = route(scores, recs, k=15)
     assert ungated["QueryType"][0] == "B"  # why the gate exists
+
+
+def test_pesticide_check_covers_indian_scripts():
+    from krishi_khoj.safety import pesticides_to_check as chk
+    assert chk("spray DDVP 2 ml") == ["dichlorvos (DDVP)"]
+    assert "dichlorvos (DDVP)" in chk("ટ્રાઇઝોફોસ ૨૦ મિલી +ડીડીવીપી૧૦ મિલી")
+    assert "triazophos" in chk("ટ્રાઇઝોફોસ ૨૦ મિલી")
+    assert chk("ਫੋਰੇਟ 10 ਜੀ") == ["phorate"]
+    assert chk("மோனோகுரோட்டோபாஸ் 2 மில்லி") == ["monocrotophos"]
+    assert chk("కార్బోఫ్యూరాన్ గుళికలు") == ["carbofuran"]
+    assert chk("नीम तेल का छिड़काव करें") == []
