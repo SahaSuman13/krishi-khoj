@@ -102,7 +102,10 @@ def search(
 
     # Greedy near-duplicate grouping on the raw Param 2 vectors.
     raw = index.vectors[top]
-    answers = index.records["KccAns"].str.lower().to_numpy()
+    if "KccAns" in index.records:
+        answers = index.records["KccAns"].str.lower().to_numpy()[top]
+    else:  # small test indexes carry no answer text
+        answers = np.arange(len(top)).astype(str)
     sims = raw @ raw.T
     taken = np.zeros(len(top), dtype=bool)
     hits: list[Hit] = []
@@ -111,7 +114,7 @@ def search(
             continue
         # Same answer text counts as a duplicate too: KCC often logs one answer under
         # differently worded summaries, which the vectors alone do not always merge.
-        same_text = answers[top] == answers[top[i]]
+        same_text = answers == answers[i]
         group = np.where(((sims[i] >= dup_threshold) | same_text) & ~taken)[0]
         taken[group] = True
         rec = index.records.iloc[top[i]].to_dict()
