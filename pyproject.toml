@@ -17,7 +17,7 @@ dependencies = [
 local = ["torch>=2.4", "transformers>=4.57", "safetensors>=0.4"]
 
 [dependency-groups]
-dev = ["pytest>=8", "scikit-learn>=1.5", "rank-bm25>=0.2.2"]
+dev = ["pytest>=8", "scikit-learn>=1.5", "rank-bm25>=0.2.2", "scipy>=1.11"]
 
 [build-system]
 requires = ["hatchling"]

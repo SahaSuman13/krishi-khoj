@@ -1,1218 +1,1216 @@
 [
  {
-  "topic": 35,
-  "size": 3748,
-  "medoid_rid": "kcc-84479",
-  "name": "Ask about fertilizers in gram crop",
+  "topic": 31,
+  "size": 4071,
+  "medoid_rid": "kcc-70149",
+  "name": "FARMER ASKED ABOUT INFORMATION OF PM KISAN SAMMAN NIDHI YOJANA ?",
   "top_crops": {
-   "Sugarcane (Noble Cane)": 270,
-   "Cotton (Kapas)": 258,
-   "Groundnut (pea nut/mung phalli)": 236
+   "Others": 3965,
+   "Paddy (Dhan)": 38,
+   "Wheat": 34
   },
   "top_query_types": {
-   "Fertilizer Use and Availability": 2186,
-   "Nutrient Management": 937,
-   "Plant Protection": 266
+   "Government Schemes": 4006,
+   "Crop Insurance": 13,
+   "Credit": 11
   },
   "top_states": {
-   "TAMILNADU": 899,
-   "GUJARAT": 732,
-   "MAHARASHTRA": 507
+   "UTTAR PRADESH": 1134,
+   "BIHAR": 641,
+   "TAMILNADU": 571
   },
   "scripts": {
-   "Latn": 1163,
-   "Deva": 806,
-   "Taml": 713,
-   "Gujr": 664,
-   "Beng": 193,
-   "Guru": 142,
-   "Telu": 66,
-   "Knda": 1
+   "Deva": 2439,
+   "Taml": 577,
+   "Latn": 436,
+   "Gujr": 309,
+   "Beng": 154,
+   "Guru": 113,
+   "Knda": 29,
+   "Telu": 14
   }
  },
  {
-  "topic": 9,
-  "size": 2965,
-  "medoid_rid": "kcc-39691",
-  "name": "Farmer asked Sowing Time information of Groundnut crop",
+  "topic": 20,
+  "size": 3529,
+  "medoid_rid": "kcc-45027",
+  "name": "ASKED ABOUT TO VARIETY OF MUSTERD ?",
   "top_crops": {
-   "Others": 153,
-   "Paddy (Dhan)": 137,
-   "Sesame (Gingelly/Til)/Sesamum": 133
+   "Wheat": 440,
+   "Paddy (Dhan)": 433,
+   "Mustard": 233
   },
   "top_query_types": {
-   "Cultural Practices": 1163,
-   "Sowing Time and Weather": 922,
-   "Seeds and Planting Material": 271
+   "Varieties": 1763,
+   "Seeds and Planting Material": 512,
+   "Cultural Practices": 462
   },
   "top_states": {
-   "TAMILNADU": 738,
-   "GUJARAT": 493,
-   "UTTAR PRADESH": 426
+   "UTTAR PRADESH": 561,
+   "RAJASTHAN": 427,
+   "TAMILNADU": 405
   },
   "scripts": {
-   "Deva": 871,
-   "Taml": 641,
-   "Latn": 630,
-   "Gujr": 462,
-   "Guru": 207,
-   "Telu": 91,
-   "Beng": 60,
+   "Latn": 1517,
+   "Deva": 1102,
+   "Taml": 332,
+   "Gujr": 254,
+   "Guru": 224,
+   "Beng": 50,
+   "Telu": 47,
    "Knda": 3
   }
  },
  {
-  "topic": 29,
-  "size": 2728,
-  "medoid_rid": "kcc-31113",
-  "name": "ASKED ABOUT TO VARIETY OF MUSTARD ?",
+  "topic": 14,
+  "size": 3462,
+  "medoid_rid": "kcc-169937",
+  "name": "Ask about Sowing Time",
   "top_crops": {
-   "Wheat": 306,
-   "Mustard": 201,
-   "Paddy (Dhan)": 164
+   "Paddy (Dhan)": 292,
+   "Others": 178,
+   "Black Gram (urd bean)": 171
   },
   "top_query_types": {
-   "Varieties": 1213,
-   "Seeds and Planting Material": 495,
-   "Cultural Practices": 365
+   "Cultural Practices": 1264,
+   "Sowing Time and Weather": 1100,
+   "Seeds and Planting Material": 280
   },
   "top_states": {
-   "UTTAR PRADESH": 453,
-   "RAJASTHAN": 414,
-   "MAHARASHTRA": 336
+   "TAMILNADU": 1094,
+   "GUJARAT": 526,
+   "UTTAR PRADESH": 457
   },
   "scripts": {
-   "Latn": 1328,
-   "Deva": 920,
-   "Guru": 160,
-   "Gujr": 156,
-   "Taml": 81,
-   "Beng": 45,
-   "Telu": 37,
-   "Knda": 1
-  }
- },
- {
-  "topic": 3,
-  "size": 2571,
-  "medoid_rid": "kcc-147",
-  "name": "Query of government scheme",
-  "top_crops": {
-   "Others": 2178,
-   "Paddy (Dhan)": 147,
-   "Wheat": 82
-  },
-  "top_query_types": {
-   "Government Schemes": 1873,
-   "Crop Insurance": 379,
-   "Agriculture Mechanization": 78
-  },
-  "top_states": {
-   "UTTAR PRADESH": 538,
-   "MADHYA PRADESH": 475,
-   "BIHAR": 382
-  },
-  "scripts": {
-   "Deva": 1485,
-   "Latn": 542,
-   "Taml": 284,
-   "Gujr": 94,
-   "Beng": 80,
-   "Guru": 55,
-   "Telu": 18,
-   "Knda": 13
-  }
- },
- {
-  "topic": 32,
-  "size": 2522,
-  "medoid_rid": "kcc-49647",
-  "name": "Information about Pradhan Mantri Kisan Samman Nidhi Status ?",
-  "top_crops": {
-   "Others": 2446,
-   "Wheat": 35,
-   "Paddy (Dhan)": 25
-  },
-  "top_query_types": {
-   "Government Schemes": 2474,
-   "Crop Insurance": 21,
-   "Plant Protection": 7
-  },
-  "top_states": {
-   "UTTAR PRADESH": 1133,
-   "BIHAR": 362,
-   "MADHYA PRADESH": 308
-  },
-  "scripts": {
-   "Deva": 2099,
-   "Gujr": 167,
-   "Latn": 126,
-   "Guru": 105,
-   "Taml": 14,
-   "Telu": 5,
-   "Beng": 3,
+   "Taml": 964,
+   "Deva": 906,
+   "Latn": 713,
+   "Gujr": 492,
+   "Guru": 218,
+   "Telu": 98,
+   "Beng": 68,
    "Knda": 3
   }
  },
  {
   "topic": 17,
-  "size": 2495,
-  "medoid_rid": "kcc-1275",
-  "name": "Ask about flowering problem in crop",
+  "size": 2741,
+  "medoid_rid": "kcc-84479",
+  "name": "Ask about fertilizers in gram crop",
   "top_crops": {
-   "Groundnut (pea nut/mung phalli)": 267,
-   "Cotton (Kapas)": 266,
-   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 222
+   "Groundnut (pea nut/mung phalli)": 260,
+   "Cotton (Kapas)": 244,
+   "Mustard": 221
   },
   "top_query_types": {
-   "Nutrient Management": 813,
-   "Plant Protection": 804,
-   "Fertilizer Use and Availability": 464
+   "Fertilizer Use and Availability": 1662,
+   "Nutrient Management": 625,
+   "Plant Protection": 180
   },
   "top_states": {
-   "GUJARAT": 962,
-   "MADHYA PRADESH": 429,
-   "UTTAR PRADESH": 282
+   "GUJARAT": 732,
+   "TAMILNADU": 518,
+   "MAHARASHTRA": 313
   },
   "scripts": {
-   "Gujr": 939,
-   "Deva": 778,
-   "Latn": 451,
-   "Taml": 162,
-   "Guru": 120,
-   "Beng": 33,
-   "Telu": 11,
+   "Latn": 709,
+   "Gujr": 667,
+   "Deva": 636,
+   "Taml": 426,
+   "Beng": 135,
+   "Guru": 118,
+   "Telu": 49,
    "Knda": 1
   }
  },
  {
-  "topic": 31,
-  "size": 2422,
-  "medoid_rid": "kcc-7712",
-  "name": "Ask about nutrient management",
+  "topic": 5,
+  "size": 2327,
+  "medoid_rid": "kcc-147",
+  "name": "Query of government scheme",
   "top_crops": {
-   "Chillies": 268,
-   "Cotton (Kapas)": 214,
-   "Mango": 126
+   "Others": 2090,
+   "Wheat": 49,
+   "Paddy (Dhan)": 39
   },
   "top_query_types": {
-   "Nutrient Management": 1920,
-   "Plant Protection": 260,
-   "Fertilizer Use and Availability": 145
+   "Government Schemes": 2037,
+   "Agriculture Mechanization": 111,
+   "Cultural Practices": 23
   },
   "top_states": {
-   "TELANGANA": 394,
-   "RAJASTHAN": 393,
-   "ANDHRA PRADESH": 300
+   "UTTAR PRADESH": 467,
+   "BIHAR": 336,
+   "GUJARAT": 336
   },
   "scripts": {
-   "Latn": 742,
-   "Deva": 617,
-   "Telu": 552,
-   "Taml": 247,
-   "Beng": 157,
-   "Gujr": 92,
-   "Guru": 12,
-   "Knda": 3
+   "Deva": 1239,
+   "Latn": 503,
+   "Gujr": 293,
+   "Taml": 164,
+   "Guru": 58,
+   "Beng": 49,
+   "Telu": 13,
+   "Knda": 8
   }
  },
  {
-  "topic": 30,
-  "size": 2418,
-  "medoid_rid": "kcc-336471",
-  "name": "Ask about larvae control information in Gram crop",
+  "topic": 21,
+  "size": 2325,
+  "medoid_rid": "kcc-13735",
+  "name": "Farmer Asked sucking pests control information of Mustard Crop",
   "top_crops": {
-   "Sugarcane (Noble Cane)": 353,
-   "Maize (Makka)": 225,
-   "Mustard": 159
+   "Soybean (bhat)": 263,
+   "Brinjal": 165,
+   "Maize (Makka)": 145
   },
   "top_query_types": {
-   "Plant Protection": 2237,
-   "Cultural Practices": 60,
-   "Nutrient Management": 22
+   "Plant Protection": 2197,
+   "Cultural Practices": 51,
+   "Nutrient Management": 18
   },
   "top_states": {
-   "UTTAR PRADESH": 700,
-   "MADHYA PRADESH": 525,
-   "GUJARAT": 288
+   "MADHYA PRADESH": 791,
+   "UTTAR PRADESH": 473,
+   "GUJARAT": 290
   },
   "scripts": {
-   "Deva": 1141,
-   "Latn": 739,
-   "Gujr": 261,
-   "Guru": 166,
-   "Taml": 79,
-   "Telu": 27,
-   "Beng": 5
+   "Deva": 1215,
+   "Latn": 660,
+   "Gujr": 273,
+   "Guru": 117,
+   "Telu": 36,
+   "Taml": 16,
+   "Beng": 8
   }
  },
  {
-  "topic": 20,
-  "size": 2369,
-  "medoid_rid": "kcc-32163",
-  "name": "FARMER ASKED QUERY ON DISEASE MANAGEMENT IN PADDY",
+  "topic": 26,
+  "size": 2286,
+  "medoid_rid": "kcc-1570",
+  "name": "Asked about crop insurance claim information",
   "top_crops": {
-   "Paddy (Dhan)": 2293,
-   "Others": 18,
-   "Fresh Water": 10
+   "Others": 1776,
+   "Paddy (Dhan)": 201,
+   "Wheat": 90
   },
   "top_query_types": {
-   "Plant Protection": 1963,
-   "Weed Management": 220,
-   "Nutrient Management": 72
+   "Government Schemes": 1347,
+   "Crop Insurance": 569,
+   "Credit": 186
   },
   "top_states": {
-   "TELANGANA": 606,
-   "TAMILNADU": 442,
-   "ANDHRA PRADESH": 379
+   "UTTAR PRADESH": 443,
+   "TAMILNADU": 410,
+   "MADHYA PRADESH": 367
   },
   "scripts": {
-   "Latn": 993,
-   "Telu": 838,
-   "Taml": 375,
-   "Beng": 117,
-   "Deva": 40,
-   "Guru": 5,
-   "Gujr": 1
+   "Deva": 1208,
+   "Latn": 448,
+   "Taml": 397,
+   "Gujr": 106,
+   "Beng": 83,
+   "Guru": 31,
+   "Telu": 8,
+   "Knda": 5
   }
  },
  {
   "topic": 13,
-  "size": 2352,
-  "medoid_rid": "kcc-51143",
-  "name": "Asking about sucking pest management in mango",
+  "size": 2180,
+  "medoid_rid": "kcc-56933",
+  "name": "Asking about Panjakaviyam availability information",
   "top_crops": {
-   "Mango": 749,
-   "Banana": 264,
-   "Apple": 235
+   "Others": 980,
+   "Bovine(Cow,Buffalo)": 274,
+   "Paddy (Dhan)": 87
   },
   "top_query_types": {
-   "Plant Protection": 1953,
-   "Nutrient Management": 175,
-   "Cultural Practices": 123
+   "Government Schemes": 537,
+   "Seeds": 273,
+   "Cultural Practices": 183
   },
   "top_states": {
-   "TAMILNADU": 481,
-   "UTTAR PRADESH": 314,
-   "WEST BENGAL": 156
+   "TAMILNADU": 698,
+   "UTTAR PRADESH": 383,
+   "GUJARAT": 168
   },
   "scripts": {
-   "Latn": 907,
-   "Deva": 572,
-   "Taml": 411,
-   "Telu": 191,
-   "Gujr": 96,
-   "Guru": 93,
-   "Beng": 78,
-   "Knda": 4
+   "Deva": 692,
+   "Latn": 687,
+   "Taml": 584,
+   "Gujr": 132,
+   "Beng": 41,
+   "Guru": 33,
+   "Telu": 8,
+   "Knda": 3
   }
  },
  {
-  "topic": 1,
-  "size": 2288,
-  "medoid_rid": "kcc-293913",
-  "name": "tell me control of stem rot ?",
+  "topic": 36,
+  "size": 1979,
+  "medoid_rid": "kcc-61865",
+  "name": "PLANT PROTECTION",
   "top_crops": {
-   "Potato": 246,
-   "Bitter Gourd": 102,
-   "Others": 101
+   "Tomato": 454,
+   "Potato": 195,
+   "Onion": 145
   },
   "top_query_types": {
-   "Plant Protection": 2064,
-   "Nutrient Management": 75,
-   "Cultural Practices": 64
+   "Plant Protection": 1827,
+   "Nutrient Management": 43,
+   "Cultural Practices": 39
   },
   "top_states": {
-   "WEST BENGAL": 331,
-   "TAMILNADU": 305,
-   "UTTAR PRADESH": 303
+   "WEST BENGAL": 381,
+   "ODISHA": 237,
+   "UTTAR PRADESH": 196
   },
   "scripts": {
-   "Latn": 1077,
-   "Deva": 533,
-   "Taml": 269,
-   "Telu": 151,
-   "Beng": 150,
+   "Latn": 1225,
+   "Deva": 331,
+   "Telu": 144,
+   "Beng": 143,
+   "Taml": 87,
+   "Guru": 43,
+   "Gujr": 6
+  }
+ },
+ {
+  "topic": 25,
+  "size": 1956,
+  "medoid_rid": "kcc-51143",
+  "name": "Asking about sucking pest management in mango",
+  "top_crops": {
+   "Mango": 691,
+   "Apple": 223,
+   "Citrus": 156
+  },
+  "top_query_types": {
+   "Plant Protection": 1701,
+   "Cultural Practices": 109,
+   "Nutrient Management": 83
+  },
+  "top_states": {
+   "UTTAR PRADESH": 326,
+   "TAMILNADU": 202,
+   "WEST BENGAL": 149
+  },
+  "scripts": {
+   "Latn": 841,
+   "Deva": 575,
+   "Taml": 155,
+   "Telu": 145,
    "Guru": 89,
-   "Gujr": 17,
+   "Gujr": 80,
+   "Beng": 70,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 15,
+  "size": 1913,
+  "medoid_rid": "kcc-318953",
+  "name": "insect infestation",
+  "top_crops": {
+   "Brinjal": 416,
+   "Bhindi(Okra/Ladysfinger)": 192,
+   "Tomato": 104
+  },
+  "top_query_types": {
+   "Plant Protection": 1809,
+   "Cultural Practices": 29,
+   "Bio-Pesticides and Bio-Fertilizers": 23
+  },
+  "top_states": {
+   "MAHARASHTRA": 370,
+   "ODISHA": 339,
+   "WEST BENGAL": 303
+  },
+  "scripts": {
+   "Latn": 1588,
+   "Deva": 133,
+   "Beng": 88,
+   "Telu": 42,
+   "Guru": 29,
+   "Taml": 23,
+   "Gujr": 10
+  }
+ },
+ {
+  "topic": 10,
+  "size": 1845,
+  "medoid_rid": "kcc-1318",
+  "name": "Ask about nutrient management G'NUT",
+  "top_crops": {
+   "Cotton (Kapas)": 209,
+   "Groundnut (pea nut/mung phalli)": 87,
+   "Tomato": 83
+  },
+  "top_query_types": {
+   "Nutrient Management": 1456,
+   "Plant Protection": 200,
+   "Fertilizer Use and Availability": 112
+  },
+  "top_states": {
+   "RAJASTHAN": 359,
+   "TELANGANA": 293,
+   "WEST BENGAL": 212
+  },
+  "scripts": {
+   "Latn": 545,
+   "Deva": 533,
+   "Telu": 385,
+   "Taml": 141,
+   "Beng": 139,
+   "Gujr": 93,
+   "Guru": 7,
    "Knda": 2
   }
  },
  {
-  "topic": 14,
-  "size": 2263,
-  "medoid_rid": "kcc-318953",
-  "name": "insect infestation",
+  "topic": 37,
+  "size": 1841,
+  "medoid_rid": "kcc-196906",
+  "name": "Ask about weed control in Mustard crop",
   "top_crops": {
-   "Others": 186,
-   "Cucumber": 95,
-   "Watermelon": 83
+   "Paddy (Dhan)": 327,
+   "Others": 196,
+   "Maize (Makka)": 136
   },
   "top_query_types": {
-   "Plant Protection": 2093,
-   "Cultural Practices": 52,
-   "Bio-Pesticides and Bio-Fertilizers": 28
+   "Weed Management": 1194,
+   "Cultural Practices": 303,
+   "Plant Protection": 246
   },
   "top_states": {
-   "RAJASTHAN": 491,
-   "TAMILNADU": 346,
-   "WEST BENGAL": 264
+   "UTTAR PRADESH": 294,
+   "GUJARAT": 277,
+   "TAMILNADU": 238
   },
   "scripts": {
-   "Latn": 1424,
-   "Deva": 389,
-   "Taml": 238,
-   "Beng": 88,
-   "Telu": 68,
-   "Gujr": 32,
-   "Guru": 24
+   "Deva": 569,
+   "Latn": 524,
+   "Gujr": 262,
+   "Taml": 223,
+   "Guru": 116,
+   "Telu": 87,
+   "Beng": 59,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 39,
+  "size": 1832,
+  "medoid_rid": "kcc-43130",
+  "name": "Farmer asked Spotted bollworm problem in groundnut crop",
+  "top_crops": {
+   "Cotton (Kapas)": 472,
+   "Castor (Rehri, Rendi, Arandi)": 114,
+   "Cumin": 104
+  },
+  "top_query_types": {
+   "Plant Protection": 1673,
+   "Cultural Practices": 57,
+   "Fertilizer Use and Availability": 29
+  },
+  "top_states": {
+   "GUJARAT": 1359,
+   "MAHARASHTRA": 350,
+   "ANDHRA PRADESH": 39
+  },
+  "scripts": {
+   "Gujr": 1342,
+   "Deva": 306,
+   "Latn": 142,
+   "Telu": 31,
+   "Taml": 11
+  }
+ },
+ {
+  "topic": 32,
+  "size": 1821,
+  "medoid_rid": "kcc-1275",
+  "name": "Ask about flowering problem in crop",
+  "top_crops": {
+   "Cotton (Kapas)": 201,
+   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 183,
+   "Groundnut (pea nut/mung phalli)": 154
+  },
+  "top_query_types": {
+   "Nutrient Management": 596,
+   "Plant Protection": 562,
+   "Fertilizer Use and Availability": 351
+  },
+  "top_states": {
+   "GUJARAT": 742,
+   "MADHYA PRADESH": 424,
+   "UTTAR PRADESH": 170
+  },
+  "scripts": {
+   "Gujr": 740,
+   "Deva": 621,
+   "Latn": 292,
+   "Guru": 119,
+   "Taml": 36,
+   "Beng": 9,
+   "Telu": 4
+  }
+ },
+ {
+  "topic": 34,
+  "size": 1806,
+  "medoid_rid": "kcc-323032",
+  "name": "paddy blast managemnt",
+  "top_crops": {
+   "Paddy (Dhan)": 1754,
+   "Others": 13,
+   "Fresh Water": 8
+  },
+  "top_query_types": {
+   "Plant Protection": 1542,
+   "Weed Management": 162,
+   "Cultural Practices": 33
+  },
+  "top_states": {
+   "TELANGANA": 542,
+   "ANDHRA PRADESH": 334,
+   "WEST BENGAL": 317
+  },
+  "scripts": {
+   "Latn": 879,
+   "Telu": 757,
+   "Beng": 95,
+   "Deva": 38,
+   "Taml": 33,
+   "Guru": 4
   }
  },
  {
   "topic": 12,
-  "size": 2244,
-  "medoid_rid": "kcc-82106",
-  "name": "Farmer asked weed control in wheat crop",
+  "size": 1795,
+  "medoid_rid": "kcc-5919",
+  "name": "Ask about weed control information in Cotton crop",
   "top_crops": {
-   "Wheat": 495,
-   "Paddy (Dhan)": 284,
-   "Others": 244
+   "Others": 389,
+   "Paddy (Dhan)": 162,
+   "Cotton (Kapas)": 74
   },
   "top_query_types": {
-   "Weed Management": 1595,
-   "Cultural Practices": 266,
-   "Plant Protection": 257
+   "Cultural Practices": 590,
+   "Plant Protection": 436,
+   "Soil Testing": 84
   },
   "top_states": {
-   "UTTAR PRADESH": 476,
-   "GUJARAT": 289,
-   "PUNJAB": 242
+   "TAMILNADU": 336,
+   "UTTAR PRADESH": 332,
+   "GUJARAT": 313
   },
   "scripts": {
-   "Deva": 814,
-   "Latn": 613,
-   "Gujr": 270,
-   "Guru": 219,
-   "Taml": 213,
-   "Telu": 57,
-   "Beng": 57,
+   "Deva": 524,
+   "Latn": 486,
+   "Taml": 328,
+   "Gujr": 260,
+   "Beng": 138,
+   "Guru": 43,
+   "Telu": 15,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 3,
+  "size": 1733,
+  "medoid_rid": "kcc-86767",
+  "name": "thrips control in chilli",
+  "top_crops": {
+   "Chillies": 1694,
+   "Others": 7,
+   "1280": 7
+  },
+  "top_query_types": {
+   "Plant Protection": 1630,
+   "Nutrient Management": 42,
+   "Cultural Practices": 34
+  },
+  "top_states": {
+   "TELANGANA": 551,
+   "ANDHRA PRADESH": 537,
+   "TAMILNADU": 132
+  },
+  "scripts": {
+   "Telu": 898,
+   "Latn": 552,
+   "Deva": 125,
+   "Taml": 106,
+   "Beng": 24,
+   "Gujr": 19,
+   "Guru": 8,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 2,
+  "size": 1724,
+  "medoid_rid": "kcc-90232",
+  "name": "asking about stem borer management in paddy",
+  "top_crops": {
+   "Paddy (Dhan)": 442,
+   "Coconut": 130,
+   "Brinjal": 120
+  },
+  "top_query_types": {
+   "Plant Protection": 1555,
+   "Nutrient Management": 58,
+   "Cultural Practices": 50
+  },
+  "top_states": {
+   "TAMILNADU": 1582,
+   "KARNATAKA": 38,
+   "ASSAM": 22
+  },
+  "scripts": {
+   "Taml": 1534,
+   "Latn": 160,
+   "Deva": 13,
+   "Beng": 10,
+   "Gujr": 6,
    "Knda": 1
   }
  },
  {
   "topic": 23,
-  "size": 2089,
-  "medoid_rid": "kcc-121584",
-  "name": "Give information about disease control in paddy....?",
+  "size": 1671,
+  "medoid_rid": "kcc-15823",
+  "name": "Information about insect control in paddy crop ?",
   "top_crops": {
-   "Paddy (Dhan)": 1613,
-   "Wheat": 261,
-   "Potato": 62
+   "Paddy (Dhan)": 1544,
+   "Others": 32,
+   "Wheat": 19
   },
   "top_query_types": {
-   "Plant Protection": 1785,
-   "Weed Management": 93,
-   "Cultural Practices": 64
+   "Plant Protection": 1433,
+   "Weed Management": 95,
+   "Cultural Practices": 45
   },
   "top_states": {
-   "UTTAR PRADESH": 685,
-   "PUNJAB": 273,
-   "MADHYA PRADESH": 252
+   "UTTAR PRADESH": 551,
+   "CHHATTISGARH": 225,
+   "MADHYA PRADESH": 209
   },
   "scripts": {
-   "Deva": 1090,
-   "Latn": 563,
-   "Guru": 217,
-   "Taml": 156,
-   "Telu": 25,
-   "Beng": 25,
-   "Gujr": 13
-  }
- },
- {
-  "topic": 33,
-  "size": 2039,
-  "medoid_rid": "kcc-64587",
-  "name": "Farmer asked fungus control information of Gram crop",
-  "top_crops": {
-   "Groundnut (pea nut/mung phalli)": 298,
-   "Cumin": 288,
-   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 242
-  },
-  "top_query_types": {
-   "Plant Protection": 1872,
-   "Cultural Practices": 77,
-   "Fertilizer Use and Availability": 18
-  },
-  "top_states": {
-   "GUJARAT": 1288,
-   "MADHYA PRADESH": 429,
-   "UTTAR PRADESH": 89
-  },
-  "scripts": {
-   "Gujr": 1246,
-   "Deva": 479,
-   "Latn": 290,
-   "Telu": 12,
-   "Taml": 7,
-   "Guru": 3,
-   "Beng": 2
-  }
- },
- {
-  "topic": 16,
-  "size": 1861,
-  "medoid_rid": "kcc-86767",
-  "name": "thrips control in chilli",
-  "top_crops": {
-   "Chillies": 1816,
-   "Others": 7,
-   "1280": 7
-  },
-  "top_query_types": {
-   "Plant Protection": 1687,
-   "Nutrient Management": 92,
-   "Cultural Practices": 39
-  },
-  "top_states": {
-   "TELANGANA": 568,
-   "ANDHRA PRADESH": 561,
-   "TAMILNADU": 167
-  },
-  "scripts": {
-   "Telu": 928,
-   "Latn": 603,
-   "Deva": 138,
-   "Taml": 137,
-   "Beng": 24,
-   "Gujr": 23,
-   "Guru": 7,
-   "Knda": 1
-  }
- },
- {
-  "topic": 27,
-  "size": 1860,
-  "medoid_rid": "kcc-94776",
-  "name": "Farmer asked Larvae control information of",
-  "top_crops": {
-   "Cotton (Kapas)": 431,
-   "Groundnut (pea nut/mung phalli)": 118,
-   "Castor (Rehri, Rendi, Arandi)": 113
-  },
-  "top_query_types": {
-   "Plant Protection": 1658,
-   "Cultural Practices": 70,
-   "Weed Management": 51
-  },
-  "top_states": {
-   "GUJARAT": 1384,
-   "MAHARASHTRA": 319,
-   "ANDHRA PRADESH": 40
-  },
-  "scripts": {
-   "Gujr": 1367,
-   "Deva": 302,
-   "Latn": 128,
-   "Telu": 38,
-   "Taml": 24,
-   "Beng": 1
-  }
- },
- {
-  "topic": 39,
-  "size": 1724,
-  "medoid_rid": "kcc-129647",
-  "name": "Asked about top dressing fertilizer management for paddy",
-  "top_crops": {
-   "Paddy (Dhan)": 1620,
-   "1137": 27,
-   "Others": 23
-  },
-  "top_query_types": {
-   "Nutrient Management": 856,
-   "Fertilizer Use and Availability": 548,
-   "Plant Protection": 143
-  },
-  "top_states": {
-   "TAMILNADU": 630,
-   "UTTAR PRADESH": 295,
-   "TELANGANA": 150
-  },
-  "scripts": {
-   "Taml": 570,
-   "Latn": 467,
-   "Deva": 337,
-   "Telu": 125,
-   "Beng": 120,
-   "Guru": 84,
-   "Gujr": 21
-  }
- },
- {
-  "topic": 2,
-  "size": 1718,
-  "medoid_rid": "kcc-268625",
-  "name": "GRAM CATERPILLAR MANAGEMENT",
-  "top_crops": {
-   "Black Gram (urd bean)": 383,
-   "Groundnut (pea nut/mung phalli)": 322,
-   "Green Gram (Moong Bean/ Moong)": 271
-  },
-  "top_query_types": {
-   "Plant Protection": 1362,
-   "Weed Management": 152,
-   "Nutrient Management": 93
-  },
-  "top_states": {
-   "TELANGANA": 426,
-   "ANDHRA PRADESH": 398,
-   "TAMILNADU": 268
-  },
-  "scripts": {
-   "Latn": 727,
-   "Telu": 650,
-   "Taml": 191,
-   "Deva": 114,
-   "Guru": 15,
-   "Gujr": 10,
-   "Beng": 9,
-   "Knda": 2
-  }
- },
- {
-  "topic": 4,
-  "size": 1678,
-  "medoid_rid": "kcc-20255",
-  "name": "FARMER ASKED ABOUT ATTACK OF SUCKING PEST OF COTTON ?",
-  "top_crops": {
-   "Cotton (Kapas)": 1651,
-   "Paddy (Dhan)": 10,
-   "Others": 5
-  },
-  "top_query_types": {
-   "Plant Protection": 1402,
-   "Nutrient Management": 105,
-   "Fertilizer Use and Availability": 44
-  },
-  "top_states": {
-   "TELANGANA": 400,
-   "MAHARASHTRA": 351,
-   "GUJARAT": 192
-  },
-  "scripts": {
-   "Latn": 724,
-   "Telu": 477,
-   "Deva": 183,
-   "Gujr": 125,
-   "Taml": 104,
-   "Guru": 64,
-   "Beng": 1
-  }
- },
- {
-  "topic": 7,
-  "size": 1634,
-  "medoid_rid": "kcc-122205",
-  "name": "Asking about PM kisan samman nidhi yojana scheme",
-  "top_crops": {
-   "Others": 1585,
-   "Paddy (Dhan)": 26,
-   "0": 5
-  },
-  "top_query_types": {
-   "Government Schemes": 1590,
-   "Crop Insurance": 18,
-   "Credit": 9
-  },
-  "top_states": {
-   "TAMILNADU": 438,
-   "BIHAR": 317,
-   "GUJARAT": 191
-  },
-  "scripts": {
-   "Deva": 514,
-   "Taml": 440,
-   "Latn": 310,
-   "Gujr": 181,
-   "Beng": 152,
-   "Knda": 23,
-   "Telu": 9,
-   "Guru": 5
-  }
- },
- {
-  "topic": 19,
-  "size": 1600,
-  "medoid_rid": "kcc-28760",
-  "name": "Asked about sowing season and suitable varieties of paddy",
-  "top_crops": {
-   "Paddy (Dhan)": 481,
-   "Wheat": 167,
-   "Black Gram (urd bean)": 162
-  },
-  "top_query_types": {
-   "Varieties": 783,
-   "Cultural Practices": 354,
-   "Sowing Time and Weather": 219
-  },
-  "top_states": {
-   "TAMILNADU": 808,
-   "GUJARAT": 198,
-   "UTTAR PRADESH": 147
-  },
-  "scripts": {
-   "Taml": 718,
-   "Latn": 308,
-   "Deva": 271,
-   "Gujr": 187,
-   "Guru": 81,
-   "Beng": 17,
-   "Telu": 15,
-   "Knda": 3
-  }
- },
- {
-  "topic": 10,
-  "size": 1556,
-  "medoid_rid": "kcc-28277",
-  "name": "Ask about seed purchase of mustard crop",
-  "top_crops": {
-   "Others": 551,
-   "Paddy (Dhan)": 96,
-   "Groundnut (pea nut/mung phalli)": 56
-  },
-  "top_query_types": {
-   "Seeds": 271,
-   "Cultural Practices": 255,
-   "Government Schemes": 199
-  },
-  "top_states": {
-   "TAMILNADU": 582,
-   "GUJARAT": 220,
-   "UTTAR PRADESH": 192
-  },
-  "scripts": {
-   "Taml": 513,
-   "Latn": 423,
-   "Deva": 369,
-   "Gujr": 169,
-   "Beng": 57,
-   "Guru": 18,
-   "Telu": 6,
-   "Knda": 1
+   "Deva": 902,
+   "Latn": 476,
+   "Guru": 158,
+   "Taml": 69,
+   "Telu": 42,
+   "Beng": 19,
+   "Gujr": 5
   }
  },
  {
   "topic": 0,
-  "size": 1433,
-  "medoid_rid": "kcc-333425",
-  "name": "TELL ME NUTRIENT MANAGEMENT ?",
+  "size": 1545,
+  "medoid_rid": "kcc-17368",
+  "name": "ASKED ABOUT TO DISEASE CONTROL IN Groundnut",
   "top_crops": {
-   "Wheat": 1293,
-   "Paddy (Dhan)": 33,
-   "Others": 31
+   "Groundnut (pea nut/mung phalli)": 330,
+   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 174,
+   "Black Gram (urd bean)": 125
   },
   "top_query_types": {
-   "Nutrient Management": 546,
-   "Fertilizer Use and Availability": 494,
-   "Plant Protection": 197
+   "Plant Protection": 1145,
+   "Cultural Practices": 132,
+   "Seeds": 85
   },
   "top_states": {
-   "UTTAR PRADESH": 443,
-   "PUNJAB": 276,
-   "MADHYA PRADESH": 206
+   "RAJASTHAN": 294,
+   "TAMILNADU": 208,
+   "UTTAR PRADESH": 201
   },
   "scripts": {
-   "Deva": 770,
-   "Latn": 322,
-   "Guru": 233,
-   "Gujr": 96,
-   "Beng": 10,
-   "Taml": 2
-  }
- },
- {
-  "topic": 22,
-  "size": 1379,
-  "medoid_rid": "kcc-40242",
-  "name": "ASKED ABOUT",
-  "top_crops": {
-   "Others": 244,
-   "Paddy (Dhan)": 134,
-   "Cumin": 49
-  },
-  "top_query_types": {
-   "Plant Protection": 807,
-   "Nutrient Management": 136,
-   "Cultural Practices": 111
-  },
-  "top_states": {
-   "TAMILNADU": 467,
-   "RAJASTHAN": 241,
-   "UTTAR PRADESH": 121
-  },
-  "scripts": {
-   "Latn": 488,
-   "Taml": 444,
-   "Deva": 266,
-   "Beng": 84,
-   "Gujr": 62,
-   "Telu": 21,
-   "Guru": 14
-  }
- },
- {
-  "topic": 24,
-  "size": 1314,
-  "medoid_rid": "kcc-26495",
-  "name": "ASKING ABOUT CONTROL OF SHOOT AND FRUIT BORER IN BRINJAL",
-  "top_crops": {
-   "Brinjal": 962,
-   "Bhindi(Okra/Ladysfinger)": 269,
-   "Bitter Gourd": 20
-  },
-  "top_query_types": {
-   "Plant Protection": 1189,
-   "Nutrient Management": 60,
-   "Cultural Practices": 32
-  },
-  "top_states": {
-   "ODISHA": 236,
-   "TAMILNADU": 223,
-   "WEST BENGAL": 151
-  },
-  "scripts": {
-   "Latn": 776,
-   "Deva": 203,
-   "Taml": 158,
-   "Telu": 99,
-   "Beng": 44,
-   "Guru": 17,
-   "Gujr": 16,
-   "Knda": 1
-  }
- },
- {
-  "topic": 11,
-  "size": 1247,
-  "medoid_rid": "kcc-251728",
-  "name": "gehun me mahu laga hai",
-  "top_crops": {
-   "Paddy (Dhan)": 238,
-   "Wheat": 88,
-   "Sugarcane (Noble Cane)": 72
-  },
-  "top_query_types": {
-   "Plant Protection": 893,
-   "Fertilizer Use and Availability": 83,
-   "Cultural Practices": 74
-  },
-  "top_states": {
-   "UTTAR PRADESH": 818,
-   "MAHARASHTRA": 84,
-   "RAJASTHAN": 48
-  },
-  "scripts": {
-   "Latn": 1175,
-   "Deva": 31,
-   "Telu": 24,
-   "Taml": 8,
-   "Gujr": 4,
-   "Beng": 3,
-   "Guru": 2
-  }
- },
- {
-  "topic": 15,
-  "size": 1245,
-  "medoid_rid": "kcc-316322",
-  "name": "TELL ME FLOWER DROPING CONTROL GUAVA",
-  "top_crops": {
-   "Mango": 145,
-   "Pomegranate": 82,
-   "Cotton (Kapas)": 78
-  },
-  "top_query_types": {
-   "Plant Protection": 670,
-   "Nutrient Management": 343,
-   "Cultural Practices": 103
-  },
-  "top_states": {
-   "TAMILNADU": 181,
-   "MAHARASHTRA": 159,
-   "RAJASTHAN": 151
-  },
-  "scripts": {
-   "Latn": 720,
-   "Deva": 256,
-   "Taml": 138,
-   "Gujr": 49,
-   "Beng": 36,
-   "Telu": 24,
-   "Guru": 22
-  }
- },
- {
-  "topic": 5,
-  "size": 1236,
-  "medoid_rid": "kcc-48513",
-  "name": "Farmer want to know information about Status of PM Kisan Samman Nidhi Yojana ?",
-  "top_crops": {
-   "Others": 1198,
-   "Wheat": 20,
-   "Paddy (Dhan)": 12
-  },
-  "top_query_types": {
-   "Government Schemes": 1225,
-   "Plant Protection": 4,
-   "Crop Insurance": 3
-  },
-  "top_states": {
-   "UTTAR PRADESH": 509,
-   "BIHAR": 204,
-   "TAMILNADU": 130
-  },
-  "scripts": {
-   "Deva": 1033,
-   "Taml": 134,
-   "Latn": 35,
-   "Beng": 16,
-   "Gujr": 10,
-   "Guru": 5,
+   "Latn": 551,
+   "Deva": 468,
+   "Taml": 180,
+   "Telu": 146,
+   "Guru": 87,
+   "Gujr": 60,
+   "Beng": 50,
    "Knda": 3
   }
  },
  {
-  "topic": 26,
-  "size": 1099,
-  "medoid_rid": "kcc-44292",
-  "name": "FARMER ASKED ABOUT SEED TREATMENT TO GROUNDNUT ?",
+  "topic": 1,
+  "size": 1499,
+  "medoid_rid": "kcc-51160",
+  "name": "Asking about Brinjal foliar spray application",
   "top_crops": {
-   "Others": 169,
-   "Paddy (Dhan)": 111,
-   "Groundnut (pea nut/mung phalli)": 84
+   "Others": 124,
+   "Brinjal": 86,
+   "Tomato": 79
   },
   "top_query_types": {
-   "Cultural Practices": 355,
-   "Plant Protection": 287,
-   "Seeds": 117
+   "Nutrient Management": 739,
+   "Plant Protection": 347,
+   "Fertilizer Use and Availability": 199
   },
   "top_states": {
-   "TAMILNADU": 256,
-   "UTTAR PRADESH": 141,
-   "RAJASTHAN": 119
+   "TAMILNADU": 731,
+   "MAHARASHTRA": 262,
+   "WEST BENGAL": 109
   },
   "scripts": {
-   "Deva": 364,
-   "Taml": 247,
-   "Latn": 234,
-   "Beng": 80,
-   "Gujr": 78,
-   "Guru": 56,
-   "Telu": 39,
-   "Knda": 1
-  }
- },
- {
-  "topic": 8,
-  "size": 1053,
-  "medoid_rid": "kcc-88558",
-  "name": "ASKED ABOUT FUNGAL ATTACK ON ONION ?",
-  "top_crops": {
-   "Onion": 886,
-   "Garlic": 125,
-   "Others": 16
-  },
-  "top_query_types": {
-   "Plant Protection": 798,
-   "Cultural Practices": 92,
-   "Nutrient Management": 68
-  },
-  "top_states": {
-   "MADHYA PRADESH": 190,
-   "MAHARASHTRA": 189,
-   "RAJASTHAN": 134
-  },
-  "scripts": {
-   "Deva": 448,
-   "Latn": 340,
-   "Taml": 101,
-   "Gujr": 62,
-   "Telu": 50,
-   "Beng": 28,
-   "Guru": 24
-  }
- },
- {
-  "topic": 28,
-  "size": 1043,
-  "medoid_rid": "kcc-28106",
-  "name": "Farmer needs information regarding control measure of fungal disease in tomato crop ?",
-  "top_crops": {
-   "Tomato": 1003,
-   "Others": 11,
-   "Chillies": 5
-  },
-  "top_query_types": {
-   "Plant Protection": 890,
-   "Nutrient Management": 59,
-   "Cultural Practices": 48
-  },
-  "top_states": {
-   "MADHYA PRADESH": 129,
-   "UTTAR PRADESH": 107,
-   "TAMILNADU": 104
-  },
-  "scripts": {
-   "Latn": 454,
-   "Deva": 338,
-   "Telu": 126,
-   "Taml": 75,
-   "Gujr": 27,
-   "Beng": 16,
-   "Guru": 7
-  }
- },
- {
-  "topic": 6,
-  "size": 1036,
-  "medoid_rid": "kcc-332934",
-  "name": "Ask about Government scheme I khedut portal",
-  "top_crops": {
-   "Others": 777,
-   "Paddy (Dhan)": 76,
-   "Wheat": 44
-  },
-  "top_query_types": {
-   "Government Schemes": 795,
-   "Crop Insurance": 110,
-   "Agriculture Mechanization": 41
-  },
-  "top_states": {
-   "UTTAR PRADESH": 220,
-   "GUJARAT": 220,
-   "RAJASTHAN": 217
-  },
-  "scripts": {
-   "Deva": 491,
-   "Gujr": 211,
-   "Latn": 176,
-   "Taml": 120,
-   "Guru": 32,
-   "Beng": 5,
-   "Knda": 1
-  }
- },
- {
-  "topic": 21,
-  "size": 1036,
-  "medoid_rid": "kcc-123723",
-  "name": "Farmer asked seed rate and spacing information of brinjal crop",
-  "top_crops": {
-   "Paddy (Dhan)": 61,
-   "Mustard": 49,
-   "Sesame (Gingelly/Til)/Sesamum": 46
-  },
-  "top_query_types": {
-   "Cultural Practices": 531,
-   "Seeds": 179,
-   "Seeds and Planting Material": 90
-  },
-  "top_states": {
-   "TAMILNADU": 262,
-   "GUJARAT": 176,
-   "UTTAR PRADESH": 101
-  },
-  "scripts": {
-   "Latn": 254,
-   "Deva": 249,
-   "Taml": 228,
-   "Gujr": 166,
-   "Guru": 78,
-   "Beng": 37,
-   "Telu": 23,
-   "Knda": 1
-  }
- },
- {
-  "topic": 25,
-  "size": 933,
-  "medoid_rid": "kcc-91714",
-  "name": "asking about cow farming information (disease)",
-  "top_crops": {
-   "Others": 348,
-   "Bovine(Cow,Buffalo)": 298,
-   "POULTRY FARM": 49
-  },
-  "top_query_types": {
-   "Government Schemes": 218,
-   "Disease Management": 140,
-   "Training and Exposure Visits": 68
-  },
-  "top_states": {
-   "UTTAR PRADESH": 216,
-   "TAMILNADU": 206,
-   "RAJASTHAN": 62
-  },
-  "scripts": {
-   "Deva": 356,
-   "Latn": 344,
-   "Taml": 158,
-   "Gujr": 35,
-   "Guru": 23,
-   "Beng": 15,
-   "Telu": 1,
-   "Knda": 1
-  }
- },
- {
-  "topic": 34,
-  "size": 869,
-  "medoid_rid": "kcc-76916",
-  "name": "Asking about during rainfall flower drop in rice crop",
-  "top_crops": {
-   "Others": 197,
-   "Paddy (Dhan)": 135,
-   "Wheat": 68
-  },
-  "top_query_types": {
-   "Plant Protection": 256,
-   "Cultural Practices": 235,
-   "Field Preparation": 50
-  },
-  "top_states": {
-   "UTTAR PRADESH": 422,
-   "TAMILNADU": 83,
-   "GUJARAT": 47
-  },
-  "scripts": {
-   "Latn": 571,
-   "Deva": 139,
-   "Taml": 77,
-   "Gujr": 34,
-   "Beng": 27,
-   "Guru": 11,
-   "Telu": 5,
-   "Knda": 5
-  }
- },
- {
-  "topic": 18,
-  "size": 820,
-  "medoid_rid": "kcc-37805",
-  "name": "Farmer asked about water management in gram",
-  "top_crops": {
-   "Wheat": 162,
-   "Paddy (Dhan)": 76,
-   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 76
-  },
-  "top_query_types": {
-   "Water Management": 419,
-   "Water Management, Micro Irrigation": 135,
-   "Cultural Practices": 110
-  },
-  "top_states": {
-   "UTTAR PRADESH": 163,
-   "GUJARAT": 133,
-   "MADHYA PRADESH": 113
-  },
-  "scripts": {
-   "Deva": 383,
-   "Gujr": 123,
-   "Latn": 118,
-   "Taml": 85,
-   "Guru": 74,
-   "Telu": 21,
-   "Beng": 15,
-   "Knda": 1
-  }
- },
- {
-  "topic": 36,
-  "size": 756,
-  "medoid_rid": "kcc-179881",
-  "name": "SMS nahi aa rahe hai ?",
-  "top_crops": {
-   "Others": 650,
-   "Paddy (Dhan)": 28,
-   "Wheat": 11
-  },
-  "top_query_types": {
-   "Government Schemes": 533,
-   "Crop Insurance": 52,
-   "Plant Protection": 40
-  },
-  "top_states": {
-   "UTTAR PRADESH": 141,
-   "BIHAR": 118,
-   "RAJASTHAN": 100
-  },
-  "scripts": {
-   "Latn": 392,
-   "Deva": 255,
-   "Gujr": 39,
-   "Taml": 37,
-   "Beng": 18,
-   "Telu": 11,
-   "Guru": 4
-  }
- },
- {
-  "topic": 37,
-  "size": 584,
-  "medoid_rid": "kcc-120854",
-  "name": "information about of kisan credit card ?",
-  "top_crops": {
-   "Others": 547,
-   "Paddy (Dhan)": 15,
-   "Wheat": 11
-  },
-  "top_query_types": {
-   "Government Schemes": 378,
-   "Credit": 179,
-   "Plant Protection": 6
-  },
-  "top_states": {
-   "UTTAR PRADESH": 136,
-   "TAMILNADU": 131,
-   "RAJASTHAN": 53
-  },
-  "scripts": {
-   "Deva": 314,
-   "Taml": 122,
-   "Latn": 82,
-   "Beng": 29,
-   "Gujr": 28,
-   "Guru": 5,
-   "Telu": 4
+   "Taml": 619,
+   "Latn": 554,
+   "Deva": 163,
+   "Beng": 84,
+   "Gujr": 58,
+   "Telu": 15,
+   "Guru": 6
   }
  },
  {
   "topic": 38,
-  "size": 524,
-  "medoid_rid": "kcc-14165",
-  "name": "FARMER ASKED ABOUT CONTROL OF CATERPILLAR ATTACK SOYABEAN CROP ?",
+  "size": 1415,
+  "medoid_rid": "kcc-129647",
+  "name": "Asked about top dressing fertilizer management for paddy",
   "top_crops": {
-   "Soybean (bhat)": 491,
-   "Others": 8,
-   "Beans": 7
+   "Paddy (Dhan)": 1342,
+   "1137": 28,
+   "Others": 16
   },
   "top_query_types": {
-   "Plant Protection": 387,
-   "Weed Management": 78,
-   "Fertilizer Use and Availability": 19
+   "Nutrient Management": 702,
+   "Fertilizer Use and Availability": 504,
+   "Plant Protection": 88
   },
   "top_states": {
-   "MADHYA PRADESH": 276,
-   "MAHARASHTRA": 159,
-   "RAJASTHAN": 30
+   "TAMILNADU": 567,
+   "UTTAR PRADESH": 233,
+   "TELANGANA": 121
   },
   "scripts": {
-   "Latn": 285,
+   "Taml": 503,
+   "Latn": 381,
+   "Deva": 275,
+   "Telu": 100,
+   "Beng": 96,
+   "Guru": 46,
+   "Gujr": 14
+  }
+ },
+ {
+  "topic": 16,
+  "size": 1394,
+  "medoid_rid": "kcc-80210",
+  "name": "SUCKING PEST MANAGEMENT",
+  "top_crops": {
+   "Cotton (Kapas)": 333,
+   "Black Gram (urd bean)": 148,
+   "Maize (Makka)": 121
+  },
+  "top_query_types": {
+   "Plant Protection": 1214,
+   "Weed Management": 98,
+   "Cultural Practices": 44
+  },
+  "top_states": {
+   "TELANGANA": 767,
+   "ANDHRA PRADESH": 524,
+   "TAMILNADU": 27
+  },
+  "scripts": {
+   "Telu": 1127,
+   "Latn": 251,
+   "Guru": 8,
+   "Deva": 4,
+   "Gujr": 2,
+   "Beng": 1,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 30,
+  "size": 1376,
+  "medoid_rid": "kcc-335548",
+  "name": "--TELL ME ABOUT INSECT CONTROL IN",
+  "top_crops": {
+   "Others": 216,
+   "Onion": 70,
+   "Cumin": 70
+  },
+  "top_query_types": {
+   "Plant Protection": 1229,
+   "Cultural Practices": 31,
+   "Disease Management": 22
+  },
+  "top_states": {
+   "RAJASTHAN": 819,
+   "UTTAR PRADESH": 113,
+   "WEST BENGAL": 92
+  },
+  "scripts": {
+   "Latn": 640,
+   "Deva": 619,
+   "Beng": 47,
+   "Gujr": 31,
+   "Taml": 27,
+   "Guru": 9,
+   "Telu": 3
+  }
+ },
+ {
+  "topic": 7,
+  "size": 1362,
+  "medoid_rid": "kcc-336929",
+  "name": "ask about seed rate of groundnut",
+  "top_crops": {
+   "Paddy (Dhan)": 128,
+   "Groundnut (pea nut/mung phalli)": 71,
+   "Black Gram (urd bean)": 71
+  },
+  "top_query_types": {
+   "Cultural Practices": 643,
+   "Seeds": 208,
+   "Varieties": 108
+  },
+  "top_states": {
+   "TAMILNADU": 370,
+   "GUJARAT": 234,
+   "UTTAR PRADESH": 134
+  },
+  "scripts": {
+   "Latn": 331,
+   "Taml": 327,
+   "Deva": 319,
+   "Gujr": 224,
+   "Guru": 91,
+   "Beng": 43,
+   "Telu": 25,
+   "Knda": 2
+  }
+ },
+ {
+  "topic": 8,
+  "size": 1358,
+  "medoid_rid": "kcc-73285",
+  "name": "Farmer needs information regarding control measure of fungal disease in .onion ..... crop?",
+  "top_crops": {
+   "Onion": 284,
+   "Potato": 154,
+   "Tomato": 123
+  },
+  "top_query_types": {
+   "Plant Protection": 1220,
+   "Cultural Practices": 47,
+   "Nutrient Management": 27
+  },
+  "top_states": {
+   "MADHYA PRADESH": 567,
+   "UTTAR PRADESH": 259,
+   "MAHARASHTRA": 110
+  },
+  "scripts": {
+   "Deva": 897,
+   "Latn": 331,
+   "Gujr": 54,
+   "Guru": 24,
+   "Taml": 19,
+   "Telu": 18,
+   "Beng": 15
+  }
+ },
+ {
+  "topic": 27,
+  "size": 1330,
+  "medoid_rid": "kcc-25381",
+  "name": "Farmer asked fungus control information of Groundnut crop",
+  "top_crops": {
+   "Cumin": 290,
+   "Groundnut (pea nut/mung phalli)": 273,
+   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 144
+  },
+  "top_query_types": {
+   "Plant Protection": 1226,
+   "Cultural Practices": 57,
+   "Fertilizer Use and Availability": 8
+  },
+  "top_states": {
+   "GUJARAT": 1272,
+   "UTTAR PRADESH": 11,
+   "MAHARASHTRA": 11
+  },
+  "scripts": {
+   "Gujr": 1241,
+   "Latn": 59,
+   "Deva": 18,
+   "Telu": 6,
+   "Taml": 4,
+   "Beng": 2
+  }
+ },
+ {
+  "topic": 29,
+  "size": 1326,
+  "medoid_rid": "kcc-30588",
+  "name": "ASKING ABOUT CONTROL OF WILT ATTACK OF COTTON ?",
+  "top_crops": {
+   "Cotton (Kapas)": 1304,
+   "Paddy (Dhan)": 9,
+   "Others": 3
+  },
+  "top_query_types": {
+   "Plant Protection": 1065,
+   "Nutrient Management": 107,
+   "Fertilizer Use and Availability": 53
+  },
+  "top_states": {
+   "MAHARASHTRA": 359,
+   "GUJARAT": 183,
+   "TELANGANA": 179
+  },
+  "scripts": {
+   "Latn": 743,
+   "Deva": 175,
+   "Telu": 161,
+   "Gujr": 110,
+   "Taml": 69,
+   "Guru": 67,
+   "Beng": 1
+  }
+ },
+ {
+  "topic": 18,
+  "size": 1272,
+  "medoid_rid": "kcc-213442",
+  "name": "mirch ke fal gir rhe hai",
+  "top_crops": {
+   "Others": 140,
+   "Mango": 70,
+   "Chillies": 54
+  },
+  "top_query_types": {
+   "Plant Protection": 889,
+   "Cultural Practices": 73,
+   "Nutrient Management": 67
+  },
+  "top_states": {
+   "UTTAR PRADESH": 498,
+   "TAMILNADU": 116,
+   "MAHARASHTRA": 114
+  },
+  "scripts": {
+   "Latn": 1010,
+   "Taml": 103,
+   "Deva": 51,
+   "Gujr": 40,
+   "Telu": 29,
+   "Beng": 26,
+   "Guru": 13
+  }
+ },
+ {
+  "topic": 22,
+  "size": 1162,
+  "medoid_rid": "kcc-26146",
+  "name": "information about fertilizer dose in Wheat crop ?",
+  "top_crops": {
+   "Wheat": 1078,
+   "Others": 24,
+   "Paddy (Dhan)": 14
+  },
+  "top_query_types": {
+   "Nutrient Management": 463,
+   "Fertilizer Use and Availability": 458,
+   "Plant Protection": 105
+  },
+  "top_states": {
+   "UTTAR PRADESH": 370,
+   "MADHYA PRADESH": 188,
+   "PUNJAB": 187
+  },
+  "scripts": {
+   "Deva": 671,
+   "Latn": 242,
+   "Guru": 159,
+   "Gujr": 80,
+   "Beng": 8,
+   "Taml": 2
+  }
+ },
+ {
+  "topic": 33,
+  "size": 1141,
+  "medoid_rid": "kcc-129171",
+  "name": "Information about Weed management of Wheat crop ?",
+  "top_crops": {
+   "Wheat": 1071,
+   "Others": 33,
+   "Maize (Makka)": 8
+  },
+  "top_query_types": {
+   "Plant Protection": 502,
+   "Weed Management": 425,
+   "Nutrient Management": 60
+  },
+  "top_states": {
+   "UTTAR PRADESH": 268,
+   "PUNJAB": 263,
+   "MADHYA PRADESH": 171
+  },
+  "scripts": {
+   "Deva": 525,
+   "Latn": 332,
+   "Guru": 221,
+   "Gujr": 55,
+   "Beng": 5,
+   "Telu": 3
+  }
+ },
+ {
+  "topic": 24,
+  "size": 1068,
+  "medoid_rid": "kcc-133324",
+  "name": "Asked about fertilizer management for mango",
+  "top_crops": {
+   "Mango": 204,
+   "Coconut": 203,
+   "Banana": 133
+  },
+  "top_query_types": {
+   "Nutrient Management": 417,
+   "Fertilizer Use and Availability": 393,
+   "Plant Protection": 125
+  },
+  "top_states": {
+   "TAMILNADU": 331,
+   "MAHARASHTRA": 81,
+   "GUJARAT": 81
+  },
+  "scripts": {
+   "Latn": 390,
+   "Taml": 258,
    "Deva": 210,
-   "Gujr": 15,
-   "Telu": 14
+   "Gujr": 79,
+   "Beng": 70,
+   "Guru": 32,
+   "Telu": 27,
+   "Knda": 2
+  }
+ },
+ {
+  "topic": 35,
+  "size": 1059,
+  "medoid_rid": "kcc-122248",
+  "name": "Plant protection measure insect control in sugarcane crops ...?",
+  "top_crops": {
+   "Sugarcane (Noble Cane)": 1013,
+   "Sunnhemp (Patua)": 22,
+   "Others": 8
+  },
+  "top_query_types": {
+   "Plant Protection": 453,
+   "Fertilizer Use and Availability": 178,
+   "Nutrient Management": 162
+  },
+  "top_states": {
+   "UTTAR PRADESH": 557,
+   "MAHARASHTRA": 158,
+   "TAMILNADU": 143
+  },
+  "scripts": {
+   "Latn": 534,
+   "Deva": 378,
+   "Taml": 98,
+   "Guru": 31,
+   "Gujr": 11,
+   "Telu": 5,
+   "Beng": 1,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 4,
+  "size": 1038,
+  "medoid_rid": "kcc-34909",
+  "name": "PADDY NUTRIENT MANAGMEMENT ;-",
+  "top_crops": {
+   "Paddy (Dhan)": 639,
+   "Wheat": 106,
+   "Bovine(Cow,Buffalo)": 45
+  },
+  "top_query_types": {
+   "Plant Protection": 505,
+   "Nutrient Management": 175,
+   "Cultural Practices": 91
+  },
+  "top_states": {
+   "UTTAR PRADESH": 486,
+   "TELANGANA": 101,
+   "TAMILNADU": 99
+  },
+  "scripts": {
+   "Latn": 687,
+   "Taml": 95,
+   "Deva": 86,
+   "Telu": 72,
+   "Guru": 46,
+   "Beng": 33,
+   "Gujr": 18,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 6,
+  "size": 1007,
+  "medoid_rid": "kcc-316322",
+  "name": "TELL ME FLOWER DROPING CONTROL GUAVA",
+  "top_crops": {
+   "Mango": 126,
+   "Cotton (Kapas)": 78,
+   "Tomato": 76
+  },
+  "top_query_types": {
+   "Plant Protection": 588,
+   "Nutrient Management": 242,
+   "Cultural Practices": 88
+  },
+  "top_states": {
+   "UTTAR PRADESH": 151,
+   "RAJASTHAN": 131,
+   "MAHARASHTRA": 111
+  },
+  "scripts": {
+   "Latn": 567,
+   "Deva": 261,
+   "Gujr": 47,
+   "Taml": 45,
+   "Beng": 32,
+   "Telu": 31,
+   "Guru": 23,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 19,
+  "size": 826,
+  "medoid_rid": "kcc-37805",
+  "name": "Farmer asked about water management in gram",
+  "top_crops": {
+   "Wheat": 164,
+   "Paddy (Dhan)": 82,
+   "Bengal Gram (Gram/Chick Pea/Kabuli/Chana)": 79
+  },
+  "top_query_types": {
+   "Water Management": 421,
+   "Water Management, Micro Irrigation": 135,
+   "Cultural Practices": 113
+  },
+  "top_states": {
+   "UTTAR PRADESH": 159,
+   "GUJARAT": 138,
+   "MADHYA PRADESH": 114
+  },
+  "scripts": {
+   "Deva": 383,
+   "Gujr": 127,
+   "Latn": 118,
+   "Taml": 84,
+   "Guru": 77,
+   "Telu": 22,
+   "Beng": 14,
+   "Knda": 1
+  }
+ },
+ {
+  "topic": 28,
+  "size": 604,
+  "medoid_rid": "kcc-183992",
+  "name": "WEATHER INFORMATION ?",
+  "top_crops": {
+   "Others": 320,
+   "Paddy (Dhan)": 75,
+   "Wheat": 39
+  },
+  "top_query_types": {
+   "Government Schemes": 164,
+   "Plant Protection": 147,
+   "Cultural Practices": 54
+  },
+  "top_states": {
+   "UTTAR PRADESH": 278,
+   "MAHARASHTRA": 42,
+   "TAMILNADU": 40
+  },
+  "scripts": {
+   "Latn": 505,
+   "Deva": 40,
+   "Taml": 28,
+   "Telu": 8,
+   "Beng": 8,
+   "Gujr": 6,
+   "Guru": 5,
+   "Knda": 4
+  }
+ },
+ {
+  "topic": 11,
+  "size": 510,
+  "medoid_rid": "kcc-288707",
+  "name": "Tell me insect control in moong",
+  "top_crops": {
+   "Green Gram (Moong Bean/ Moong)": 490,
+   "Others": 7,
+   "Black Gram (urd bean)": 4
+  },
+  "top_query_types": {
+   "Plant Protection": 383,
+   "Weed Management": 48,
+   "Cultural Practices": 26
+  },
+  "top_states": {
+   "MADHYA PRADESH": 104,
+   "RAJASTHAN": 85,
+   "UTTAR PRADESH": 58
+  },
+  "scripts": {
+   "Latn": 276,
+   "Deva": 131,
+   "Telu": 39,
+   "Gujr": 27,
+   "Guru": 21,
+   "Taml": 12,
+   "Beng": 4
+  }
+ },
+ {
+  "topic": 9,
+  "size": 437,
+  "medoid_rid": "kcc-11001",
+  "name": "FARMER ASKED QUERY ON NUTRIENT MANAGEMENT IN CHILLI",
+  "top_crops": {
+   "Chillies": 416,
+   "Chrysanthemum": 6,
+   "1280": 5
+  },
+  "top_query_types": {
+   "Nutrient Management": 289,
+   "Fertilizer Use and Availability": 63,
+   "Plant Protection": 59
+  },
+  "top_states": {
+   "TELANGANA": 135,
+   "ANDHRA PRADESH": 119,
+   "TAMILNADU": 50
+  },
+  "scripts": {
+   "Telu": 199,
+   "Latn": 128,
+   "Deva": 43,
+   "Taml": 40,
+   "Gujr": 14,
+   "Beng": 8,
+   "Guru": 4,
+   "Knda": 1
   }
  }
 ]

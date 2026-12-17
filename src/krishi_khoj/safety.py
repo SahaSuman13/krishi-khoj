@@ -22,6 +22,8 @@ MOLECULES = {
     "methyl parathion": r"methyl parathion|parathion|पैराथियान|पैराथियॉन|પેરાથીઓન",
     "benomyl": r"benomyl|बेनोमिल",
     "dicofol": r"dicofol|डाइकोफॉल",
+    "paraquat": r"paraquat|gramoxone|पैराक्वाट|ग्रामोक्सोन",
+    "glyphosate": r"glyphosate|round ?up|ग्लाइफोसेट|ग्लायफोसेट|ગ્લાયફોસેટ",
 }
 _PATTERNS = {name: re.compile(p, re.IGNORECASE) for name, p in MOLECULES.items()}
 

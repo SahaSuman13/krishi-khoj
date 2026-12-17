@@ -33,10 +33,16 @@ print(f"index: kept {keep.sum()} of {len(keep)}; eval queries: kept {qk.sum()} o
 qq_path = IDX / "eval_questions.parquet"
 if qq_path.exists():
     qq = pd.read_parquet(qq_path)
-    seen = set(recs["QueryText"].str.strip().str.lower())
-    keep_q = ~qq["QueryText"].str.strip().str.lower().isin(seen)
+    import re  # noqa: E402
+
+    def canon(t: str) -> str:  # lowercase, letters and digits only
+        return re.sub(r"[\W_]+", " ", t.lower()).strip()
+
+    seen = set(recs["QueryText"].map(canon))
+    garbled = qq["QueryText"].str.count(r"\?") >= 3
+    keep_q = ~qq["QueryText"].map(canon).isin(seen) & ~garbled
     qq[keep_q].reset_index(drop=True).to_parquet(qq_path)
-    print(f"real questions: kept {int(keep_q.sum())} of {len(qq)} (dropped exact copies of indexed summaries)")
+    print(f"real questions: kept {int(keep_q.sum())} of {len(qq)} (dropped garbled ones and copies of indexed summaries, ignoring case and punctuation)")
 
 # Keep the index metadata in step with what is actually indexed.
 import json  # noqa: E402

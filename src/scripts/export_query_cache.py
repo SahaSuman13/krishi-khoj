@@ -12,6 +12,7 @@ from krishi_khoj import embed  # noqa: E402
 texts = pd.read_parquet("data/index/eval_queries.parquet")["KccAns"].tolist()
 texts += pd.read_parquet("data/index/eval_questions.parquet")["QueryText"].tolist()
 texts += pd.read_csv("evaluation/extra_queries.csv", keep_default_na=False)["query"].tolist()
+texts += pd.read_csv("evaluation/native_questions.csv", keep_default_na=False)["query"].tolist()
 from presets import PRESETS  # noqa: E402
 
 texts += [q for _, q in PRESETS]

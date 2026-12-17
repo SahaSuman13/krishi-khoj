@@ -14,6 +14,7 @@ import threading
 import numpy as np
 
 MODEL_ID = "bharatgenai/Param2-Embedding-1.4B"
+REVISION = "87559b19396cd2de69b45854e4b148fb06fa047c"  # the exact weights and code we verified
 _lock = threading.Lock()
 _model = None
 _tok = None
@@ -29,8 +30,8 @@ def _load():
             torch.set_num_threads(max(1, (os.cpu_count() or 2)))
             device = "cuda" if torch.cuda.is_available() else "cpu"
             dtype = torch.bfloat16 if device == "cuda" else torch.float32
-            _tok = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
-            _model = AutoModel.from_pretrained(MODEL_ID, trust_remote_code=True, dtype=dtype).to(device).eval()
+            _tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=REVISION, trust_remote_code=True)
+            _model = AutoModel.from_pretrained(MODEL_ID, revision=REVISION, trust_remote_code=True, dtype=dtype).to(device).eval()
     return _model, _tok
 
 

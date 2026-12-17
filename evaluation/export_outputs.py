@@ -4,7 +4,8 @@ Engine.ask with its cut-off, support check, grouping and routing).
 Outputs, one CSV per set, in evaluation/outputs/:
 - real_questions.csv : the 70% of held-out real questions not used for calibration
 - stress.csv         : romanised, code-mixed, hard-negative and off-topic questions
-- examples.csv       : the 10 example questions shown in the app
+- examples.csv       : the 12 example questions shown in the app
+- script_queries.csv : the 403 held-out Indian-script test questions (answers used as queries)
 
 Each row: the query, whether an answer was shown, the top 3 results (call summary, crop,
 query type, answer script, similarity), whether each result has the query's crop and query
@@ -14,7 +15,7 @@ Stored vectors only; no model call.
 
 import os
 
-os.environ.setdefault("OFFLINE", "1")
+os.environ["OFFLINE"] = "1"  # stored vectors only: this script never calls a model
 
 import sys
 from pathlib import Path
@@ -63,6 +64,11 @@ stress = run(extra.to_dict("records"))
 stress.to_csv(OUT / "stress.csv", index=False, encoding="utf-8-sig")
 ex = run([{"set": label, "query": q} for label, q in PRESETS])
 ex.to_csv(OUT / "examples.csv", index=False, encoding="utf-8-sig")
+sq = pd.read_parquet(ROOT / "data" / "index" / "eval_queries.parquet")
+sq = sq[sq["split"] == "test"]
+scr = run([{"set": s, "query": t, "crop": c, "query_type": y}
+           for s, t, c, y in zip(sq["ans_script"], sq["KccAns"], sq["Crop"], sq["QueryType"])])
+scr.to_csv(OUT / "script_queries.csv", index=False, encoding="utf-8-sig")
 
 shown = real[real["answer_shown"]]
 print(f"real: {len(real)} questions, answer shown for {len(shown)}; "

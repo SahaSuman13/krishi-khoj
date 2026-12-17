@@ -31,11 +31,16 @@ _CONTACT_ONLY = re.compile(
 _PERSONAL = re.compile(
     r"farmer name|father name|aadha+r|registration status|account number|utr no|"
     r"mobile number|home address|\bFTO\b|instal+ment|call after some|payment success|"
-    r"किसान का नाम|पिता का नाम|लाभार्थी की स्थिति|आवेदन की स्थिति|घर का पता|मोबाइल नंबर\s*:|\*{4,}\d", re.IGNORECASE)
+    r"किसान का नाम|पिता का नाम|लाभार्थी की स्थिति|आवेदन की स्थिति|घर का पता|मोबाइल नंबर\s*:|\*{4,}\d|"
+    r"किस्त|किश्त|पंजीकरण.{0,40}लंबित|आपके खाते|आपका आवेदन|\bOTP\b|X{4,}\d", re.IGNORECASE)
 _WEATHER = re.compile(
-    r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|"
+    r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|possibility of rain|drizzle|"
+    r"वर्षा की सम्भावना|वर्षा की संभावना|पूर्वानुमान|"
     r"मौसम|बारिश|तापमान|வானிலை|ਮੌਸਮ|వాతావరణ|ವಾತಾವರಣ|আবহাওয়া|હવામાન", re.IGNORECASE)
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+# A real address: letters in the domain and a known ending. The old, looser rule also hid
+# doses written with "@" (e.g. "Multi K @ 5 g/litre").
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]*[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)*"
+                    r"\.(?:com|in|org|net|gov|nic|edu|co|ac|res|info)\b", re.IGNORECASE)
 # Phone numbers: 10-13 digit runs (with optional +91, spaces or dashes) and STD-style
 # numbers. Public toll-free helplines (1800...) are kept, because advisors give them out.
 _PHONE = re.compile(r"(?<!\d)(?!1800)(?:\+?91[-\s]?)?\d(?:[-\s]?\d){9,12}(?!\d)|(?<!\d)0\d{2,4}[-\s]\d{6,8}(?!\d)")

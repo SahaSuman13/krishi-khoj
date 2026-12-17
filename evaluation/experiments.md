@@ -1,7 +1,7 @@
 # Experiment log
 
 Each change is listed with what it was meant to fix, the measurement, and whether it was
-kept. Negative results stay listed. Numbers come from `python -m evaluation.run` (`evaluation/results/eval.json`)
+kept. Negative results stay listed. Each row's numbers are from the index and test sets **at the time of that change**: rows 1–12 at 4,709 records, later rows as stated. Current numbers are in the README and `evaluation/results/eval.json`. Numbers come from `python -m evaluation.run` (`evaluation/results/eval.json`)
 at the stated index size.
 
 **Data roles:**
@@ -27,12 +27,16 @@ from tuning", not "never seen". No setting is chosen on them.
 | 9 | "Route to" votes only among records that clear the cut-off, at least 3 | A weak-neighbour majority could outvote one close record (external audit) | Query type right on 71% (CI 64–77) of real test questions where shown, against 41% for the most common type | yes |
 | 10 | "More like this" applies the same cut-off | It bypassed the cut-off | — | yes |
 | 11 | Record text HTML-escaped wherever HTML is rendered; old "More like this" cleared on a new question; index checked for size and finite vectors at load; 30 s total wait cap on the API | Robustness review | Tests pass | yes |
-| 12 | Param 2 run on this computer (`PARAM_BACKEND=local`, official open weights) | Typed questions must work after the event API closes | Cosine to the API's vectors: documents min 0.9996, queries min 1.0000 (16 each); about 0.27 s per query on a laptop CPU | yes |
+| 12 | Param 2 run on this computer (`PARAM_BACKEND=local`, official open weights) | Typed questions must work after the event API closes | Cosine to the API's vectors: documents min 0.9996, queries min 1.0000 (16 each); about 0.27 s per query in a batch of 16 on a laptop CPU; about 1.5 s for a single question in the app | yes |
 | 13 | **Index grown from 4,709 to 71,881 records** (every record in the thin scripts first; held-out questions excluded) | Too few records, thin scripts | Real questions: label match@5 36.8% → 45.6%, hit@5 61.7% → 69.8%; gain over TF-IDF +10.4 (CI +5.7 to +15.0); Gujarati 9.9% → 31.1%; off-topic refused 93% → 98% | yes |
 | 14 | Strip the Tamil "கேள்வி … பதில்" prefix (keep only the answer), drop mostly-contact answers, re-embed changed records (index 68,751) | With the prefix, Tamil records topped unrelated questions (e.g. Tamil paddy for a Punjabi wheat question) | Examples now return on-crop answers. Real questions unchanged (45.8%, hit@5 70.4%). Indian-script answer-queries 34.5% → 32.0%: the old Tamil score was inflated, because Tamil test answers carried the same prefix | yes |
 | 15 | Example buttons: Telugu chilli-thrips, Marathi yellow-leaf, Tamil short stem-borer and romanised "gehu" questions replaced; Kannada and Odia added | Their top results were off-crop | Failures listed in the README limits | yes (disclosed) |
 | 16 | Repository moved to the layout the submission page asks for (`src/`, `evaluation/`, `extra/`, `requirements.txt`) | Official submission checklist | Tests pass | yes |
+| 17 | Data fixes from the agri-expert review: restore 174 answers the old e-mail rule over-masked (doses written with "@"); drop personal-status records (किस्त, पंजीकरण … लंबित, OTP) and weather forecasts the old rules missed (1,184 records); flag pesticides written in Indian scripts, plus paraquat and glyphosate; show records with the same answer text once | Wrong masking, privacy, safety | Index 67,566 records; real-question results unchanged within CI | yes |
+| 18 | Stricter leakage rule: drop real test questions that match an indexed summary after lowercasing and removing punctuation, and garbled ones (ML-judge review) | 31 near-copies were still in the test | 223 real questions remain (66 calibration, 157 test). Param 2 45.5% vs TF-IDF 33.9% label match@5 (+11.6, CI +7.0 to +15.8) | yes |
+| 19 | **80 native-script questions** written by us (10 each in Hindi, Marathi, Gujarati, Punjabi, Tamil, Telugu, Bengali, Kannada); labels committed (abc8963) before the first run | All real questions were in Latin script | Param 2 46.8% vs TF-IDF 36.5% label match@5 (+10.3, CI +0.8 to +19.8); hit@5 70.0% vs 67.5% (not significant); Punjabi is the one language where TF-IDF wins | finding |
+| 20 | "Route to" compared with the same vote over TF-IDF neighbours, not only with the most common label | Missing baseline (ML-judge review) | Query type 74% (Param 2 neighbours) vs 66% (TF-IDF neighbours) vs 43% (most common); crop 78% vs 68% vs 23% | finding |
 
 **Still open:**
-- Graded human relevance: the blind kit is `eval/make_blind_set.py`; not yet graded.
+- Graded human relevance: the blind kit is `evaluation/make_blind_set.py` and `evaluation/score_blind.py`.
 - Representation tests: question-only versus full document text, and 2,048 dimensions. Not run, because each needs the whole index re-embedded.

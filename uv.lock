@@ -483,6 +483,7 @@ dev = [
     { name = "pytest" },
     { name = "rank-bm25" },
     { name = "scikit-learn" },
+    { name = "scipy" },
 ]
 
 [package.metadata]
@@ -504,6 +505,7 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "rank-bm25", specifier = ">=0.2.2" },
     { name = "scikit-learn", specifier = ">=1.5" },
+    { name = "scipy", specifier = ">=1.11" },
 ]
 
 [[package]]

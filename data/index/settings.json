@@ -1,8 +1,8 @@
 {
- "abstain_below": 0.6854,
- "min_support": 5,
+ "abstain_below": 0.6961,
+ "min_support": 4,
  "dup_threshold": 0.95,
  "centre": false,
  "label_boost": 0.0,
- "high_match": 0.8351
+ "high_match": 0.8348
 }

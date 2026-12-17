@@ -242,6 +242,36 @@ def main() -> None:
     Path("data/index/settings.json").write_text(json.dumps(
         {"abstain_below": round(threshold, 4), "min_support": min_support, "dup_threshold": 0.95, "centre": False, "label_boost": 0.0, "high_match": high}, indent=1))
 
+    # Native-script questions written by us (labels committed before any run).
+    native = {}
+    npath = Path(__file__).with_name("native_questions.csv")
+    if npath.exists():
+        nq = pd.read_csv(npath, keep_default_na=False)
+        try:
+            nv = embed.embed_texts(nq["query"].tolist(), "query")
+        except embed.OfflineMiss:
+            nv = None
+        if nv is not None:
+            def nrel(recs_, df):
+                m = recs_["QueryType"].to_numpy()[None, :] == df["query_type"].to_numpy()[:, None]
+                crop_ok = (recs_["Crop"].to_numpy()[None, :] == df["crop"].to_numpy()[:, None]) | (df["crop"].to_numpy()[:, None] == "")
+                return m & crop_ok
+            reln = nrel(recs, nq)
+            sn = {"Param 2": nv @ vecs.T, "TF-IDF": (tf.transform(nq["query"].tolist()) @ D.T).toarray(),
+                  "BM25": np.stack([bm.get_scores(t.lower().split()) for t in nq["query"]])}
+            for name, sc in sn.items():
+                native[name] = {k: ci(v) for k, v in metrics(sc, reln).items() if k in ("label_match@5", "hit@5", "top1")}
+            mp = metrics(sn["Param 2"], reln)
+            mt = metrics(sn["TF-IDF"], reln)
+            native["_paired_vs_tfidf"] = ci(mp["label_match@5"] - mt["label_match@5"])
+            native["_paired_hit_vs_tfidf"] = ci(mp["hit@5"] - mt["hit@5"])
+            native["_per_lang"] = {l: {"n": int(len(ix)), "param2": float(mp["label_match@5"][ix].mean()),
+                                       "tfidf": float(mt["label_match@5"][ix].mean())}
+                                   for l, ix in nq.groupby("lang").indices.items()}
+            sp = sn["Param 2"]
+            native["_answered"] = float(((sp.max(axis=1) >= threshold) & ((sp >= threshold).sum(axis=1) >= min_support)).mean())
+            native["_n"] = len(nq)
+
     # Product path on the locked real-question test part: is an answer shown, and how often is
     # the route suggestion (vote of neighbours that clear the cut-off, at least 3) right?
     product = {}
@@ -250,6 +280,12 @@ def main() -> None:
         top_q = sc.max(axis=1)
         ok_q = (top_q >= threshold) & ((sc >= threshold).sum(axis=1) >= min_support)
         product["answered"] = float(ok_q.mean())
+        top1_ok = relq[np.arange(len(qq)), sc.argmax(axis=1)]
+        product["top1_labels_match_when_answered"] = float(top1_ok[ok_q].mean())
+        st_ = sq["Char n-gram TF-IDF"]
+        for fld in ("QueryType", "Crop"):
+            pred = [route(st_[i], recs, k=15, fields=(fld,)).get(fld, ("", 0))[0] for i in range(len(qq))]
+            product[f"route_{fld}_tfidf_neighbours"] = float((np.asarray(pred) == qq[fld].to_numpy()).mean())
         for fld in ("QueryType", "Crop"):
             hits_, shown = [], 0
             for i in range(len(qq)):
@@ -312,7 +348,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "questions": questions, "product_path": product, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "questions": questions, "product_path": product, "native_questions": native, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")
