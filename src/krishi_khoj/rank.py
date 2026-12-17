@@ -5,7 +5,7 @@ Steps for one query vector q against document vectors D (all L2-normalised):
 2. optional: per-script centering, which removes each script's mean direction so that
    documents are not favoured just for sharing the query's script
 3. merge near-duplicates among the top candidates, so each answer appears once,
-   with "asked N times" = the size of its group
+   with ""N near-identical records grouped in this search"" = the size of its group
 4. abstain when even the best score is below a threshold measured on held-out data
 """
 

@@ -9,7 +9,7 @@ BANNED = [
     "langid", "fasttext", "spacy", "stanza", "polyglot", "ollama", "llama_cpp",
     "vllm", "tensorflow", "keras", "jax", "gensim",
 ]
-PRODUCT_DIRS = ["src", "app", "scripts"]
+PRODUCT_DIRS = ["src", "app", "scripts", "eval"]
 IMPORT = re.compile(r"^\s*(?:from|import)\s+([\w.]+)", re.MULTILINE)
 
 
@@ -33,7 +33,7 @@ def test_only_embed_module_calls_the_api():
 
 def test_only_embed_module_makes_http_calls():
     root = Path(__file__).resolve().parents[1]
-    for d in ["src", "app", "scripts"]:
+    for d in ["src", "app", "scripts", "eval"]:
         for f in (root / d).rglob("*.py"):
             mods = IMPORT.findall(f.read_text(encoding="utf-8"))
             if any(m.split(".")[0] in {"httpx", "requests", "urllib3", "aiohttp", "http"} for m in mods):

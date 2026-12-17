@@ -35,19 +35,17 @@ from datetime import date as _date
 
 # Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
 # the notice only asks the advisor to confirm current registration before repeating advice.
-CHECK_MOLECULES = ["monocrotophos", "monocrotofos", "phorate", "phoret", "thimet", "furadan", "triazophos", "methyl parathion", "carbofuran",
+CHECK_MOLECULES = ["monocrotophos", "monocrotofos", "phorate", "phoret", "thimet", "furadan",
+                   "dichlorvos", "ddvp", "nuvan", "carbaryl", "phosphamidon", "benomyl", "dicofol",
+                   "celphos", "aluminium phosphide", "aluminum phosphide", "डाइक्लोरवास", "कार्बेरिल", "triazophos", "methyl parathion", "carbofuran",
                    "endosulfan", "मोनोक्रोटोफॉस", "फोरेट", "कार्बोफ्यूरान", "ट्रायजोफॉस"]
 _CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
 
 
 def match_label(score: float) -> str:
-    s = eng.settings
-    if s.get("high_match") and score >= s["high_match"]:
-        return "Very close in meaning"
-    if s.get("abstain_below") and score >= s["abstain_below"]:
-        return "Close in meaning"
-    return "Weak"
-
+    # One band only: the score is closeness in meaning, not a calibrated correctness level.
+    cut = eng.settings.get("abstain_below")
+    return "Close in meaning" if cut is None or score >= cut else "Weak"
 
 def card(hit, i: int, reader_script: str | None = None) -> None:
     r = hit.row
@@ -109,6 +107,8 @@ with tab_search:
         if cols[i % 5].button(label, use_container_width=True, key=f"p{i}"):
             st.session_state["q"] = q
     query = st.text_input("Farmer's question", key="q", placeholder="Type in any language…")
+    st.caption("The example buttons always work (stored vectors). A newly typed question needs a Param 2 Embedding "
+               "server; see the README.")
     recs = eng.index.records
     f1, f2 = st.columns(2)
     state = f1.selectbox("State", [""] + sorted(recs["StateName"].dropna().unique().tolist()))
@@ -156,7 +156,7 @@ with tab_topics:
     if tp.exists():
         st.caption("The archive grouped by meaning, from stored vectors (no model call). Each topic is named "
                    "by its most central real KCC record.")
-        for t in _json.loads(tp.read_text(encoding="utf-8"))[:25]:
+        for t in _json.loads(tp.read_text(encoding="utf-8")):
             with st.expander(f"{t['name'].strip().capitalize()}  ·  {t['size']} records"):
                 st.write("Crops:", ", ".join(f"{k} ({v})" for k, v in t["top_crops"].items() if k))
                 st.write("Query types:", ", ".join(f"{k} ({v})" for k, v in t["top_query_types"].items() if k))
@@ -181,13 +181,13 @@ with tab_how:
 Questions already seen come from a local cache. Everything else is arithmetic on those vectors.
 
 **Steps for each question:** embed the question → dot product with every stored record →
-group near-identical answers (shown once, with how often they were asked) → stop and say
+group near-identical answers (shown once, with how many near-identical records were grouped in this search) → stop and say
 "no reliable answer" when the best match is too weak.
 """
     )
 
 with st.sidebar:
-    st.metric("Param 2 calls this session", embed.calls_made)
+    st.metric("Param 2 calls since the app started", embed.calls_made)
     st.caption("Model: Param 2 Embedding (BharatGen). No other model runs in this app.")
     st.caption("Data: Kisan Call Centre transcripts, Ministry of Agriculture & Farmers Welfare, "
                "via data.gov.in, under the Government Open Data License – India.")

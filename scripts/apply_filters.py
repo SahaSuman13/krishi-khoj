@@ -27,6 +27,16 @@ qk = q["KccAns"].map(is_useful_answer) & ~q["KccAns"].map(mask_contacts).str.low
 q[qk].reset_index(drop=True).to_parquet(IDX / "eval_queries.parquet")
 print(f"index: kept {keep.sum()} of {len(keep)}; eval queries: kept {qk.sum()} of {len(qk)}")
 
+# Real-question test set: drop questions whose text appears word for word in the index
+# (case-insensitive), so a match cannot come from a copied summary.
+qq_path = IDX / "eval_questions.parquet"
+if qq_path.exists():
+    qq = pd.read_parquet(qq_path)
+    seen = set(recs["QueryText"].str.strip().str.lower())
+    keep_q = ~qq["QueryText"].str.strip().str.lower().isin(seen)
+    qq[keep_q].reset_index(drop=True).to_parquet(qq_path)
+    print(f"real questions: kept {int(keep_q.sum())} of {len(qq)} (dropped exact copies of indexed summaries)")
+
 # Keep the index metadata in step with what is actually indexed.
 import json  # noqa: E402
 

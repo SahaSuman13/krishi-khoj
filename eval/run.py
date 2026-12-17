@@ -164,6 +164,19 @@ def main() -> None:
             mq = metrics(sq[main_name_q], relq)["label_match@5"]
             questions["_paired_vs_tfidf"] = ci(mq - metrics(sq["Char n-gram TF-IDF"], relq)["label_match@5"])
             questions["_n"] = len(qq)
+            # Does sending the instruction as an API field (product) beat pasting it into
+            # the text (older form)? Same questions, paired bootstrap.
+            try:
+                embed.QUERY_MODE = "prefix"
+                qpre = embed.embed_texts(qq["QueryText"].tolist(), "query")
+            except embed.OfflineMiss:
+                qpre = None
+            finally:
+                embed.QUERY_MODE = "field"
+            if qpre is not None:
+                m_pre = metrics(qpre @ vecs.T, relq)["label_match@5"]
+                questions["_instruction_field_minus_prefix"] = ci(mq - m_pre)
+                questions["_instruction_cosine_mean"] = float((qpre * qqv).sum(axis=1).mean())
 
     # Per-script results for the main method on the test split.
     main_name = f"Param 2 ({vecs.shape[1]} dims)"
@@ -293,6 +306,11 @@ def render(o: dict) -> str:
                 lines.append(f"| {name} | {f(m['label_match@5'])} | {f(m['hit@5'])} | {f(m['mrr@10'])} |")
         t = qs_["_paired_vs_tfidf"]
         lines.append(f"\nParam 2 minus TF-IDF on these questions: {t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}].")
+        if "_instruction_field_minus_prefix" in qs_:
+            t = qs_["_instruction_field_minus_prefix"]
+            lines.append(f"\nInstruction sent as the API's `instruction` field minus instruction pasted into the text: "
+                         f"{t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}]; mean cosine between the two query vectors "
+                         f"{qs_['_instruction_cosine_mean']:.3f} (below 1, so the server does use the field).")
     lines += ["", "**Cross-script only:** the same Indian-script questions searched against the English/romanised records alone, "
               "so a match cannot come from sharing the question's script.", "",
               "| method | label match @5 | hit @5 | MRR @10 |", "|---|---|---|---|"]

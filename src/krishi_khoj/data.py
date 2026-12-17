@@ -30,7 +30,8 @@ _CONTACT_ONLY = re.compile(
 # time-bound status or weather answers that slipped past the QueryType filter.
 _PERSONAL = re.compile(
     r"farmer name|father name|aadha+r|registration status|account number|utr no|"
-    r"mobile number|home address|\bFTO\b|instal+ment|call after some", re.IGNORECASE)
+    r"mobile number|home address|\bFTO\b|instal+ment|call after some|payment success|"
+    r"किसान का नाम|पिता का नाम|लाभार्थी की स्थिति|आवेदन की स्थिति|घर का पता|मोबाइल नंबर\s*:|\*{4,}\d", re.IGNORECASE)
 _WEATHER = re.compile(
     r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|"
     r"मौसम|बारिश|तापमान|வானிலை|ਮੌਸਮ|వాతావరణ|ವಾತಾವರಣ|আবহাওয়া|હવામાન", re.IGNORECASE)
@@ -72,6 +73,8 @@ def is_useful_answer(ans: str) -> bool:
     if len(ans) < 15 or ans.upper() in {"NA", "N/A", "NONE", "NIL"}:
         return False
     if _CONTACT_ONLY.match(ans):
+        return False
+    if len(ans.strip()) < 25:  # too short to act on, e.g. "furodon 2gm/lit"
         return False
     if _THANKS.search(ans) and len(ans) < 60:
         return False
