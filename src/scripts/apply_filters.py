@@ -4,15 +4,24 @@ Drops records the current rules reject and masks contact details in the rest.
 Vectors are kept for the surviving records, so nothing is re-embedded.
 """
 
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from krishi_khoj.data import is_useful_answer, mask_contacts
+from krishi_khoj.data import is_useful_answer, mask_contacts, strip_qa_prefix
 from krishi_khoj.store import load_vectors, save_vectors
 
 IDX = Path("data/index")
+_LEAD = re.compile(r"^(?:farmer )?(?:asked|asking|ask|query|information|info)(?: (?:about|regarding|for|on|of|the|to|query|information))* ")
+
+
+def canon(t: str) -> str:
+    """Lowercase, letters and digits only, without the call-log lead-in ("asked about ...")."""
+    t = re.sub(r"[\W_]+", " ", t.lower()).strip()
+    return _LEAD.sub("", t)
+
 recs = pd.read_parquet(IDX / "records.parquet")
 vecs = load_vectors(IDX)
 keep = recs["KccAns"].map(is_useful_answer).to_numpy()
@@ -23,21 +32,16 @@ save_vectors(IDX, vecs[keep])
 recs.to_parquet(IDX / "records.parquet")
 q = pd.read_parquet(IDX / "eval_queries.parquet")
 # Drop evaluation answers that also appear word for word in the index (leakage).
-indexed = set(recs["KccAns"].str.lower())
-qk = q["KccAns"].map(is_useful_answer) & ~q["KccAns"].map(mask_contacts).str.lower().isin(indexed)
+indexed = set(recs["KccAns"].map(canon))
+qk = q["KccAns"].map(is_useful_answer) & ~q["KccAns"].map(lambda a: canon(strip_qa_prefix(mask_contacts(a)))).isin(indexed)
 q[qk].reset_index(drop=True).to_parquet(IDX / "eval_queries.parquet")
 print(f"index: kept {keep.sum()} of {len(keep)}; eval queries: kept {qk.sum()} of {len(qk)}")
 
 # Real-question test set: drop questions whose text appears word for word in the index
-# (case-insensitive), so a match cannot come from a copied summary.
+# (ignoring case, punctuation and the "asked about" lead-in), so a match cannot come from a copied summary.
 qq_path = IDX / "eval_questions.parquet"
 if qq_path.exists():
     qq = pd.read_parquet(qq_path)
-    import re  # noqa: E402
-
-    def canon(t: str) -> str:  # lowercase, letters and digits only
-        return re.sub(r"[\W_]+", " ", t.lower()).strip()
-
     seen = set(recs["QueryText"].map(canon))
     garbled = qq["QueryText"].str.count(r"\?") >= 3
     keep_q = ~qq["QueryText"].map(canon).isin(seen) & ~garbled

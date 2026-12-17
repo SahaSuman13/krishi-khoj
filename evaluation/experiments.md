@@ -5,9 +5,9 @@ kept. Negative results stay listed. Each row's numbers are from the index and te
 at the stated index size.
 
 **Data roles:**
-- **Real questions:** 269 held-out KCC call summaries. The first 30% (80) are the
-  calibration part: only the "no reliable answer" cut-off and the support count are set
-  there. The other 70% (189) are reported as the test part.
+- **Real questions:** 198 held-out KCC call summaries (269 before the leakage rules of rows
+  18 and 22). The first 30% (59) are the calibration part: only the "no reliable answer"
+  cut-off and the support count are set there. The other 70% (139) are the test part.
 - **Indian-script questions:** 30% dev, 70% test.
 - **Stress sets:** written by us and never used to set anything.
 
@@ -36,7 +36,8 @@ from tuning", not "never seen". No setting is chosen on them.
 | 18 | Stricter leakage rule: drop real test questions that match an indexed summary after lowercasing and removing punctuation, and garbled ones (ML-judge review) | 31 near-copies were still in the test | 223 real questions remain (66 calibration, 157 test). Param 2 45.5% vs TF-IDF 33.9% label match@5 (+11.6, CI +7.0 to +15.8) | yes |
 | 19 | **80 native-script questions** written by us (10 each in Hindi, Marathi, Gujarati, Punjabi, Tamil, Telugu, Bengali, Kannada); labels committed (abc8963) before the first run | All real questions were in Latin script | Param 2 46.8% vs TF-IDF 36.5% label match@5 (+10.3, CI +0.8 to +19.8); hit@5 70.0% vs 67.5% (not significant); Punjabi is the one language where TF-IDF wins | finding |
 | 20 | "Route to" compared with the same vote over TF-IDF neighbours, not only with the most common label | Missing baseline (ML-judge review) | Query type 74% (Param 2 neighbours) vs 66% (TF-IDF neighbours) vs 43% (most common); crop 78% vs 68% vs 23% | finding |
-| 21 | Second Param 2 view: embed each record's call summary on its own, score = (1 − a)·record + a·summary, a chosen on calibration data only (`evaluation/summary_view.py`) | Top results had the right crop but sometimes a related pest (product-judge review) | Calibration chose a = 0: the summary view lowers Indian-script results sharply (dev 30.9% → 27.6% at a = 0.25) and does not raise real-question hit@5. Grid in `evaluation/results/summary_view.json` | **no** |
+| 21 | Second Param 2 view: embed each record's call summary on its own, score = (1 − a)·record + a·summary, a chosen on calibration data only (`evaluation/summary_view.py`; run `src/scripts/embed_summaries.py` first, its vectors are not committed) | Top results had the right crop but sometimes a related pest (product-judge review) | Calibration chose a = 0: the summary view lowers Indian-script results sharply (dev 30.9% → 27.6% at a = 0.25) and does not raise real-question hit@5. Grid in `evaluation/results/summary_view.json` | **no** |
+| 22 | Final jury fixes: answer-queries whose text is also in the index removed (40); "asked about" lead-in ignored when matching test questions to summaries; Tamil "கேள்வி … பதில்" prefix stripped after leading punctuation (86 records re-embedded); more personal-status and romanised weather wording dropped; pesticide brands (Nuvan, Thimet, Nuvacron) and Telugu/Tamil spellings added; near-identical answers grouped by text overlap | Leakage, data quality, safety | 67,474 records. Real: 139 test, Param 2 44.6% vs TF-IDF 32.8% (+11.8, CI +7.2 to +16.4). Native: 46.8% vs 35.5%. Answers as queries: 353, 30.0% vs 26.2% | yes |
 
 **Still open:**
 - Graded human relevance: the blind kit is `evaluation/make_blind_set.py` and `evaluation/score_blind.py`.

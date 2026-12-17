@@ -361,7 +361,7 @@ def render(o: dict) -> str:
         "## How well it works",
         "",
         f"**Test set:** {o['test_queries']} held-out Kisan Call Centre answers written in Indian scripts "
-        f"(never in the index), searched against {o['index_rows']:,} indexed records. "
+        f"(neither the records nor their answer text are in the index), searched against {o['index_rows']:,} indexed records. "
         "A result is relevant when it has the same crop **and** the same query type as the query's own "
         "record, as labelled by KCC staff. Square brackets: 95% bootstrap confidence interval.",
         "",
@@ -376,7 +376,7 @@ def render(o: dict) -> str:
         lines.append(f"| {name} | {t[0]:+.3f} [{t[1]:+.3f} to {t[2]:+.3f}] |")
     qs_ = o.get("questions", {})
     if qs_:
-        lines += ["", f"**Real questions:** {qs_['_n']} call summaries of held-out records (how questions are actually phrased, mostly English), "
+        lines += ["", f"**Real questions:** {qs_['_n']} call summaries of held-out records (how questions are actually phrased; all in Latin script), "
                   "same relevance rule.", "", "| method | label match @5 | hit @5 | MRR @10 |", "|---|---|---|---|"]
         for name, m in qs_.items():
             if not name.startswith("_"):

@@ -112,7 +112,7 @@ with tab_search:
             st.session_state["q"] = q
     query = st.text_input("Farmer's question", key="q", placeholder="Type in any language…")
     if embed.BACKEND == "local":
-        st.caption("Param 2 Embedding runs on this computer: type any question. The first one loads the model (about 20 s).")
+        st.caption("Param 2 Embedding runs on this computer: type any question. The first one loads the model (20–40 s).")
     else:
         st.caption("The example buttons always work (stored vectors). To type new questions after the event API "
                    "closes, run Param 2 on this computer: see the README.")

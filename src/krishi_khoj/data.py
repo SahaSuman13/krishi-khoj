@@ -32,10 +32,12 @@ _PERSONAL = re.compile(
     r"farmer name|father name|aadha+r|registration status|account number|utr no|"
     r"mobile number|home address|\bFTO\b|instal+ment|call after some|payment success|"
     r"किसान का नाम|पिता का नाम|लाभार्थी की स्थिति|आवेदन की स्थिति|घर का पता|मोबाइल नंबर\s*:|\*{4,}\d|"
-    r"किस्त|किश्त|पंजीकरण.{0,40}लंबित|आपके खाते|आपका आवेदन|\bOTP\b|X{4,}\d", re.IGNORECASE)
+    r"किस्त|किश्त|पंजीकरण.{0,40}लंबित|आपके खाते|आपका आवेदन|\bOTP\b|X{4,}\d|"
+    r"आप ?का पंजीकरण|आपके आवेदन|आपकी .{0,60}राशि|राशि .{0,40}प्राप्त हो जाएगी", re.IGNORECASE)
 _WEATHER = re.compile(
     r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|possibility of rain|drizzle|"
     r"वर्षा की सम्भावना|वर्षा की संभावना|पूर्वानुमान|"
+    r"barish ki sambh|barsh?a ki sambh|badal chh?aye|halki barish|halki varsha|"
     r"मौसम|बारिश|तापमान|வானிலை|ਮੌਸਮ|వాతావరణ|ವಾತಾವರಣ|আবহাওয়া|હવામાન", re.IGNORECASE)
 # A real address: letters in the domain and a known ending. The old, looser rule also hid
 # doses written with "@" (e.g. "Multi K @ 5 g/litre").
@@ -77,7 +79,7 @@ def norm(text: str) -> str:
 # Some Tamil records store "கேள்வி: <question> பதில்: <answer>" in the answer field. The
 # question part made these records match many unrelated questions (a hub), so only the
 # answer after "பதில்" (answer) is kept and embedded.
-_QA_PREFIX = re.compile(r"^\s*கேள்வி\s*[:：.\-]?.*?பதில்\s*[:：.\-]?\s*", re.DOTALL)
+_QA_PREFIX = re.compile(r"^[\s\-–—.:,|*]*கேள்வி\s*[:：.\-]?.*?பதில்\s*[:：.\-]?\s*", re.DOTALL)
 
 
 def strip_qa_prefix(ans: str) -> str:

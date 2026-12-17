@@ -1,8 +1,8 @@
 """Build a blind grading set: for sampled held-out questions, the top 3 results of Param 2
 and of character n-gram TF-IDF, pooled, de-duplicated and shuffled, with the source hidden.
 
-Writes evaluation/blind_set.csv (what the grader sees) and evaluation/blind_key.csv (which system
-returned each item, opened only after grading). Uses stored vectors; no model call.
+Writes evaluation/blind/to_grade.csv (what the grader sees) and
+evaluation/blind/key_do_not_open_before_grading.csv (which system returned each item). Uses stored vectors; no model call.
 """
 
 import os

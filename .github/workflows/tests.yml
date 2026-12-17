@@ -8,3 +8,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12
       - run: uv run pytest -q
+      # The committed results must reproduce from the committed vectors.
+      - run: OFFLINE=1 PYTHONUTF8=1 uv run python -m evaluation.run && git diff --exit-code evaluation/results/eval.json

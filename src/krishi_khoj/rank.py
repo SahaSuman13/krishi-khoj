@@ -64,6 +64,20 @@ def script_means(vectors: np.ndarray, scripts: list[str], min_count: int = 50) -
     return means
 
 
+TEXT_DUP = 0.8  # share of the shorter answer's 5-character pieces found in the other
+
+
+def _shingles(text: str) -> set[str]:
+    t = " ".join(text.split())
+    return {t[k:k + 5] for k in range(max(1, len(t) - 4))}
+
+
+def _overlap(a: set[str], b: set[str]) -> float:
+    """How much of the shorter answer appears in the other (1.0 = contained word for word).
+    Catches KCC template answers copied with small edits, e.g. "मिली" vs "मिलीलीटर"."""
+    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
 def search(
     index: Index,
     q: np.ndarray,
@@ -107,6 +121,7 @@ def search(
     else:  # small test indexes carry no answer text
         answers = np.arange(len(top)).astype(str)
     sims = raw @ raw.T
+    shingles = [_shingles(t) for t in answers]
     taken = np.zeros(len(top), dtype=bool)
     hits: list[Hit] = []
     for i in range(len(top)):
@@ -114,7 +129,7 @@ def search(
             continue
         # Same answer text counts as a duplicate too: KCC often logs one answer under
         # differently worded summaries, which the vectors alone do not always merge.
-        same_text = answers == answers[i]
+        same_text = np.array([_overlap(shingles[i], sh) >= TEXT_DUP for sh in shingles])
         group = np.where(((sims[i] >= dup_threshold) | same_text) & ~taken)[0]
         taken[group] = True
         rec = index.records.iloc[top[i]].to_dict()

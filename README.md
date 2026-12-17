@@ -20,11 +20,11 @@ All numbers are measured on held-out questions that were never used to set any t
 
 | | Krishi Khoj (Param 2) | best keyword search |
 |---|---|---|
-| Real farmer questions (157, held out): at least one matching answer in the top 5 | **70.7%** | 53.5% |
-| Real farmer questions: share of the top 5 that match | **45.5%** | 33.9% (gain +11.6 points, 95% CI +7.0 to +15.8) |
-| Questions written in 8 Indian scripts (80, labels fixed before the first run): share of the top 5 that match | **46.8%** | 36.5% (gain +10.3, CI +0.8 to +19.8) |
-| Held-out answers in 8 scripts used as questions (399) | **31.6%** | 27.7% (gain +3.9, CI +1.5 to +6.4) |
-| Off-topic questions refused (91, in 10 scripts) | **97.8%** (95% CI 92.3–99.7%) | n/a |
+| Real farmer questions (139, held out): at least one matching answer in the top 5 | **71.2%** | 52.5% |
+| Real farmer questions: share of the top 5 that match | **44.6%** | 32.8% (gain +11.8 points, 95% CI +7.2 to +16.4) |
+| Questions written in 8 Indian languages (80, labels fixed before the first run): share of the top 5 that match | **46.8%** | 35.5% (gain +11.3, CI +2.0 to +20.5) |
+| Held-out answers in 8 scripts used as questions (353) | **30.0%** | 26.2% (gain +3.9, CI +1.1 to +6.4) |
+| Off-topic questions refused (91, in 10 scripts) | **98.9%** (95% CI 94.0–100%) | n/a |
 
 *Matching* means the result has the same crop and the same query type that KCC staff gave the question's own record: a proxy, not an agronomist's judgement (see Limits).
 
@@ -41,7 +41,7 @@ On Windows PowerShell: `uv sync --extra local`, then `$env:PARAM_BACKEND="local"
 
 This loads BharatGen's open Param 2 Embedding weights ([`bharatgenai/Param2-Embedding-1.4B`](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B)). They need a free Hugging Face account that has accepted the model's access terms (`hf auth login`); the first download is about 3 GB.
 - **Same model as the event API:** on 32 test texts, the local vectors had cosine ≥ 0.9996 with the API's.
-- **Speed on a laptop CPU:** the first question takes about 35 s while the model loads, then about 1.5 s per question.
+- **Speed on a laptop CPU:** the first question takes 20–40 s while the model loads, then about 1.5 s per question.
 
 **2. Examples only (no download):**
 
@@ -50,7 +50,7 @@ uv sync
 OFFLINE=1 uv run streamlit run src/app/main.py
 ```
 
-The 12 example buttons, the index (67,566 records) and the full evaluation run from Param 2 vectors stored in `data/index/`. In this mode a newly typed question gets a clear message and is never guessed. With pip instead of uv: `pip install -r requirements.txt` (add `torch transformers` for option 1, and `-r requirements-dev.txt` for the evaluation and tests).
+The 12 example buttons, the index (67,474 records) and the full evaluation run from Param 2 vectors stored in `data/index/`. In this mode a newly typed question gets a clear message and is never guessed. With pip instead of uv: `pip install -r requirements.txt` (add `torch transformers` for option 1, and `-r requirements-dev.txt` for the evaluation and tests).
 
 **3. A Param 2 server instead** (BharatGen's Docker image, from its launch blog; needs a GPU; we have not run this path ourselves):
 
@@ -69,15 +69,15 @@ A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farme
 
 ## What it does
 
-1. **Search across scripts:** 67,566 KCC records from 34 states and 342 crops, answered in English, Hindi, Marathi, Tamil, Gujarati, Telugu, Punjabi and Bengali.
+1. **Search across scripts:** 67,474 KCC records from 34 states and 342 crops, answered in English, Hindi, Marathi, Tamil, Gujarati, Telugu, Punjabi and Bengali.
 2. **Trust signals on every answer:**
    - the raw similarity, labelled "close in meaning". It measures meaning, not correctness;
    - a note when the answer is five or more years old;
-   - a warning when it names a pesticide whose current registration must be checked: monocrotophos, phorate, carbofuran, dichlorvos (DDVP), triazophos, carbaryl, phosphamidon, aluminium phosphide, methyl parathion, endosulfan, benomyl, dicofol. Names are matched in English and in Hindi, Gujarati, Punjabi, Tamil, Telugu and Bengali spellings taken from the records (`src/krishi_khoj/safety.py`), plus paraquat and glyphosate. 1,354 of the 67,566 records are flagged;
+   - a warning when it names a pesticide whose current registration must be checked: monocrotophos, phorate, carbofuran, dichlorvos (DDVP), triazophos, carbaryl, phosphamidon, aluminium phosphide, methyl parathion, endosulfan, benomyl, dicofol. Names are matched in English and in Hindi, Gujarati, Punjabi, Tamil, Telugu and Bengali spellings taken from the records (`src/krishi_khoj/safety.py`), plus paraquat and glyphosate. 1,413 of the 67,474 records are flagged;
    - a note when the original answer is brief.
 3. **"No reliable past answer"** in either of two cases:
    - the best match is below a similarity cut-off;
-   - fewer than 4 records clear that cut-off. A real farming question has many close past records; an off-topic question that resembles one or two has few.
+   - fewer than 6 records clear that cut-off. A real farming question has many close past records; an off-topic question that resembles one or two has few.
 
    Both settings are chosen on calibration questions only.
 4. **Route to:** a vote of the closest past calls suggests the query type and the likely crop. Only records that clear the cut-off vote, at least 3 of them; otherwise no route is suggested. It stays inside the state and crop filters.
@@ -90,7 +90,7 @@ It **never writes new text.** Everything shown is a real KCC record. Phone numbe
 
 **Questions:** Hindi, Marathi, Punjabi, Gujarati, Tamil, Telugu, Bengali, Kannada, Odia, English, romanised Hindi and Hinglish (mixed Hindi-English).
 
-**Answers in the index:** English, Hindi (and other Devanagari), Tamil, Gujarati, Telugu, Punjabi and Bengali, plus 76 Kannada records. Kannada and Odia questions are answered from records in other scripts.
+**Answers in the index:** English, Hindi (and other Devanagari), Tamil, Gujarati, Telugu, Punjabi and Bengali, plus 76 Kannada records. The archive's Odia answers (43) and most Kannada answers (84) are held out as test questions, so Odia and Kannada questions are answered from records in other scripts.
 
 ## Model calls (every one)
 
@@ -121,7 +121,7 @@ question ──▶ Param 2 (query + instruction field) ──▶ dot product wit
         ──▶ cut-off + support check ──▶ group near-identical answers (cosine ≥ 0.95) ──▶ results
 ```
 
-- **Data:** a balanced sample of 67,566 cleaned records from the KCC archive. Every record in the thinner scripts was included first: Telugu, Punjabi, Bengali, Gujarati, Kannada and Tamil.
+- **Data:** a balanced sample of 67,474 cleaned records from the KCC archive. Every record in the thinner scripts was included first: Telugu, Punjabi, Bengali, Gujarati, Kannada and Tamil.
 - **Cleaning (rules only):**
   - drop weather and market-price calls, because their answers expire;
   - drop personal scheme-status records (instalment, registration and OTP messages), weather forecasts, contact-only or mostly-contact answers, and answers under 25 characters;
@@ -129,7 +129,7 @@ question ──▶ Param 2 (query + instruction field) ──▶ dot product wit
   - mask phone numbers and emails;
   - remove the Tamil "கேள்வி … பதில்" (question … answer) prefix and keep only the answer. With the prefix, those records matched unrelated questions.
 - **Search:** dot product of L2-normalised vectors, as the model card specifies. Questions carry the task instruction in the API's `instruction` field, as BharatGen's launch blog recommends; documents carry none. Against pasting the instruction into the text, we measured no significant difference.
-- **Record text:** summary, crop and answer, cut at 800 characters. 315 of 67,566 records are longer; the median is 155 characters.
+- **Record text:** summary, crop and answer, cut at 800 characters. 315 of 67,474 records are longer; the median is 155 characters.
 - **Safeguards:**
   - record text is HTML-escaped;
   - the app refuses an index whose vectors are missing, mismatched or non-finite;
@@ -142,64 +142,64 @@ question ──▶ Param 2 (query + instruction field) ──▶ dot product wit
 - **Experiment log:** [`evaluation/experiments.md`](evaluation/experiments.md) lists every change we tried, with its measurement, including the ones we rejected.
 
 **Test sets:**
-- **Real questions:** 223 held-out KCC call summaries, phrased the way questions arrive (all in Latin script). The first 66 set the two "no reliable answer" settings; the other 157 are the test set. Questions that match an indexed summary after ignoring case and punctuation were removed.
+- **Real questions:** 198 held-out KCC call summaries, phrased the way questions arrive (all in Latin script). The first 59 set the two "no reliable answer" settings; the other 139 are the test set. Questions that match an indexed summary after ignoring case, punctuation and the "asked about" lead-in were removed.
 - **Native-script questions:** 80 questions we wrote, 10 each in Hindi, Marathi, Gujarati, Punjabi, Tamil, Telugu, Bengali and Kannada, with crop and query-type labels committed before the first run (`evaluation/native_questions.csv`).
-- **Indian-script answers as queries:** 399 held-out answers in 8 scripts.
+- **Indian-script answers as queries:** 353 held-out answers in 8 scripts. Answers whose text also appears in the index (ignoring case and punctuation) were removed.
 - **Stress sets, written by us:** 15 romanised, 15 code-mixed, 10 hard-negative and 91 off-topic questions.
 
-**1. Real questions** (157):
+**1. Real questions** (139):
 
 | | at least one match in top 5 | share of top 5 that match | MRR@10 |
 |---|---|---|---|
-| **Krishi Khoj (Param 2)** | **70.7%** (64.3–77.7) | **45.5%** (39.7–51.5) | **0.570** |
-| Keyword search (character n-gram TF-IDF) | 53.5% | 33.9% | 0.441 |
-| Keyword search (BM25) | 49.7% | 29.2% | 0.384 |
+| **Krishi Khoj (Param 2)** | **71.2%** (63.3–78.4) | **44.6%** (38.1–51.1) | **0.571** |
+| Keyword search (character n-gram TF-IDF) | 52.5% | 32.8% | 0.427 |
+| Keyword search (BM25) | 47.5% | 27.1% | 0.360 |
 
 **2. Native-script questions** (80): share of the top 5 that match, Param 2 against TF-IDF.
 
 | Hindi | Marathi | Gujarati | Punjabi | Tamil | Telugu | Bengali | Kannada | **all** |
 |---|---|---|---|---|---|---|---|---|
-| **58** / 56 | **58** / 30 | **68** / 60 | 36 / **54** | **34** / 26 | **36** / 28 | **48** / 38 | **36** / 0 | **46.8** / 36.5 |
+| **58** / 56 | **58** / 30 | **68** / 60 | 36 / **54** | **34** / 18 | **36** / 28 | **48** / 38 | **36** / 0 | **46.8** / 35.5 |
 
-At least one match in the top 5: 70.0% against 67.5%, a difference that is not significant.
+At least one match in the top 5: 70.0% against 66.3%, a difference that is not significant. Per language, 10 questions each: only the overall gain is significant.
 
-**3. Held-out answers used as questions** (399, in 8 scripts, against 67,566 records):
+**3. Held-out answers used as questions** (353, in 8 scripts, against 67,474 records):
 
 | script | Param 2 | TF-IDF | | script | Param 2 | TF-IDF |
 |---|---|---|---|---|---|---|
-| Devanagari | **42.0%** | 33.6% | | Odia | **37.2%** | 20.9% |
-| Gurmukhi | **34.7%** | 33.6% | | Kannada | **33.3%** | 31.1% |
-| Telugu | 32.9% | **37.9%** | | Gujarati | **30.4%** | 19.6% |
-| Bengali | 21.2% | **24.0%** | | Tamil | 19.6% | **22.4%** |
-| **all** | **31.6%** | 27.7% | | random | 2.5% | |
+| Devanagari | **40.4%** | 31.8% | | Odia | **37.2%** | 20.9% |
+| Gurmukhi | 25.5% | **26.0%** | | Kannada | **35.3%** | 33.2% |
+| Telugu | 25.3% | **35.8%** | | Gujarati | **29.0%** | 18.8% |
+| Bengali | 21.4% | **24.5%** | | Tamil | 18.6% | **20.5%** |
+| **all** | **30.0%** | 26.2% | | random | 3.0% | |
 
 **Other results** (Param 2 vs the best keyword search):
 - **Product path:**
-  - 94.3% of real test questions get an answer (the rest get "no reliable answer");
+  - 92.1% of real test questions get an answer (the rest get "no reliable answer");
   - the top result has matching labels for 50.0% of those;
-  - "Route to" names the right query type for **74%** of real questions (CI 68–82%). The same vote over keyword-search neighbours gets 66%, and always guessing the most common type gets 43%;
-  - it names the right crop for **78%** (CI 72–85%), against 68% and 23%.
-- **Only English records allowed:** for Indian-script answers used as questions, 21.3% against 14.4%.
+  - "Route to" names the right query type for **76%** of real questions (CI 69–83%). The same vote over keyword-search neighbours gets 64%, and always guessing the most common type gets 42%;
+  - it names the right crop for **80%** (CI 73–87%), against 68% and 24%.
+- **Only English records allowed:** for Indian-script answers used as questions, 21.0% against 15.2%.
 - **Same crop, different problem:** 56% against 36%.
 - **Romanised questions:** 51% against 40%.
 - **Mixed Hindi-English:** 71% against 68%.
 
 **Measured but not used:**
-- **Neighbour-label boost:** it raises label match, but lowers real-question hit@5 (70.7% → 65.6%), and it rewards the same labels the metric checks. It stays off.
+- **Neighbour-label boost:** it raises label match, but lowers real-question hit@5 (71.2% → 66.2%), and it rewards the same labels the metric checks. It stays off.
 - **Rocchio feedback, script centring, CSLS hub penalty:** each was flat or worse on hit@5.
-- **Smaller vectors:** 512 dimensions cost 0.7 points and 256 cost 1.8. 1,024 is kept.
+- **Smaller vectors:** 512 dimensions cost 0.7 points and 256 cost 1.7. 1,024 is kept.
 
 ## Limits and known failures (read before trusting it)
 
 - **No agronomist grading or advisor study yet.** "Match" is the crop + query-type proxy. Time saved and workflow fit are hypotheses, not results. A blind grading kit is ready in `evaluation/make_blind_set.py` and `evaluation/score_blind.py`.
 - **Similar is not identical.** A close match can describe a different cause, and local conditions (state, season, variety, soil) change the right advice. The advisor must judge whether it applies. Old answers can be out of date, which is why the age and pesticide notes exist.
 - **Weak spots we found:**
-  - **Tamil, Bengali and Telugu answer-queries:** Param 2 is below character TF-IDF on these.
+  - **Telugu, Bengali, Tamil and Punjabi answer-queries:** Param 2 is below character TF-IDF on these (Punjabi by 0.5 points). Several native Telugu questions also returned other crops.
   - **Telugu crop names:** a Telugu chilli-thrips question returned tamarind and turmeric records.
   - **Romanised crop names:** "gehu" and "gehun" (wheat) are often not recognised, while the same question in Devanagari works.
   - **Example choice:** the 12 example buttons were chosen to show the product; these failures are why some first drafts were replaced.
-- **Off-topic refusals are not perfect:** "weather of london today" and a Marathi Aadhaar-update question were still answered. The off-topic set also shaped the support check (`evaluation/experiments.md`, rows 7–8), so it is not a fully clean test.
-- **Exact problem:** the label match checks crop and query type, and "Plant Protection" covers every pest and disease. In 5 of the 12 examples the top result names a related but different pest; the exact one is ranked 2nd or 3rd, within 0.01 similarity.
+- **Off-topic refusals are not perfect:** "weather of london today" was still answered. The off-topic set also shaped the support check (`evaluation/experiments.md`, rows 7–8), so it is not a fully clean test.
+- **Exact problem:** the label match checks crop and query type, and "Plant Protection" covers every pest and disease. In 3 of the 12 examples (Punjabi, Tamil, Kannada) the top result names a related but different pest; the exact one is ranked 2nd or 3rd. The Marathi and Telugu examples were replaced by two of our native-script test questions after the first ones missed the exact pest.
 - **Punjabi:** on our native-script questions, keyword search beats Param 2 (54% against 36%).
 - **Privacy masking is rule-based.** Names inside free text could remain. A real deployment needs a data-protection review.
 - **Small stress sets,** written by us.

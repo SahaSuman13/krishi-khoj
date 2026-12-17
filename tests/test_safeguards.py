@@ -51,3 +51,18 @@ def test_pesticide_check_covers_indian_scripts():
     assert chk("மோனோகுரோட்டோபாஸ் 2 மில்லி") == ["monocrotophos"]
     assert chk("కార్బోఫ్యూరాన్ గుళికలు") == ["carbofuran"]
     assert chk("नीम तेल का छिड़काव करें") == []
+
+
+def test_pesticide_check_catches_brands_and_review_cases():
+    from krishi_khoj.safety import pesticides_to_check
+    # Spellings found in the index by the final jury review (record ids in brackets).
+    cases = {
+        "పారాక్వాట్ (గ్రామోక్సోన్) 1 లీటరు": "paraquat",          # kcc-56229
+        "బెల్లం 500 గ్రాములు + కార్బరిల్ 500 గ్రాములు": "carbaryl",  # kcc-133064
+        "खोड कीड नियंत्रणासाठी नुवान 2 मिली": "dichlorvos (DDVP)",  # kcc-19419
+        "थिमेट ४ ते ५ किलो एकरी टाका": "phorate",                  # kcc-336079
+        "ட்ரைஅசோபாஸ் மருந்தினை 2 மில்லி": "triazophos",            # kcc-334303
+    }
+    for text, molecule in cases.items():
+        assert molecule in pesticides_to_check(text), text
+    assert pesticides_to_check("मैग्नीशियम क्लोराइड और डाइक्लोराइड") == []

@@ -10,20 +10,20 @@ import re
 # One entry per molecule: English forms first, then Indian-script stems (no word boundaries,
 # because Indian-script words often carry attached case endings).
 MOLECULES = {
-    "monocrotophos": r"monocrotophos|monocrotofos|monocrotophas|मोनोक्रोटोफ|મોનોક્રોટોફ|ਮੋਨੋਕਰੋਟੋਫ|மோனோகுரோட|மோனோக்ரோட|మొనోక్రోటో|మోనోక్రోటో|మోనొక్రోటో|মনোক্রোটো",
-    "phorate": r"phorate|phoret|thimet|फोरेट|ફોરેટ|ਫੋਰੇਟ|போரேட்|ఫోరేట్|ফোরেট",
+    "monocrotophos": r"monocrotophos|monocrotofos|monocrotophas|मोनोक्रोटोफ|મોનોક્રોટોફ|ਮੋਨੋਕਰੋਟੋਫ|மோனோகுரோட|மோனோக்ரோட|మొనోక్రోటో|మోనోక్రోటో|మోనొక్రోటో|মনোক্রোটো|nuvacron|नुवाक्रॉन|नुवाक्रान",
+    "phorate": r"phorate|phoret|thimet|फोरेट|ફોરેટ|ਫੋਰੇਟ|போரேட்|ఫోరేట్|ফোরেট|थ[िी]मेट|थायमेट|ਥਿਮੇਟ|થીમેટ",
     "carbofuran": r"carbofuran|furadan|कार्बोफ्यूरान|कार्बोफ्युरान|कार्बोफुरान|કર્બોફ્યુરાન|કાર્બોફ્યુરાન|ਕਾਰਬੋਫੂਰਾਨ|ਕਾਰਬੋਫਿਊਰਾਨ|கார்போபியூரான்|கார்போஃபியூரான்|కార్బోఫ్యూరాన్|কার্বোফুরান",
-    "dichlorvos (DDVP)": r"dichlorvos|ddvp|nuvan|डीडीवीपी|डाइक्लोरवास|डाईक्लोरवास|ડીડીવીપી|ડાયક્લોરવોસ|டைகுளோர்வ|డైక్లోర్వా",
-    "carbaryl": r"carbaryl|sevin|कार्बेरिल|कार्बारिल|કાર્બારીલ|કાર્બારિલ",
+    "dichlorvos (DDVP)": r"dichlorvos|ddvp|nuvan|डीडीवीपी|डाइक्लोरवास|डाईक्लोरवास|ડીડીવીપી|ડાયક્લોરવોસ|டைகுளோர்வ|డైక్లోర్వా|नुवान|नुव्हान|ਨੁਵਾਨ|નુવાન|నువాన్|डा[इईय]क्लोर(?:वो|वा|व्ह)|ਡੈਕਲੋਰਵਾ",
+    "carbaryl": r"carbaryl|sevin|कार्बेरिल|कार्बारिल|કાર્બારીલ|કાર્બારિલ|కార్బరి?ల్",
     "phosphamidon": r"phosphamidon|फॉस्फामिडॉन|फास्फामिडान|फॉस्फामिडान|ફોસ્ફામિડોન|ਫੋਸਫੋਮਿਡੋਨ",
-    "triazophos": r"tr[iy]azoph?os|ट्रा[यइई]?[जझ]ोफ|ટ્રા[યઇઈ]?[જઝ]ોફ|ਟ੍?ਰਾ[ਇਈ]ਜ਼?ੋਫ|ట్ర[ైయా]+జోఫ|டிரை?ய?சோபா",
+    "triazophos": r"tr[iy]azoph?os|ट्रा[यइई]?[जझ]ोफ|ટ્રા[યઇઈ]?[જઝ]ોફ|ਟ੍?ਰਾ[ਇਈ]ਜ਼?ੋਫ|ట్ర[ైయా]+జోఫ|டிரை?ய?சோபா|ட்ரைஅசோபா",
     "aluminium phosphide": r"alumin(?:i)?um phosphide|celphos|sulphas|सल्फास|सेल्फास|फास्फाइड|फॉस्फाइड|ફોસ્ફાઈડ|ફોસ્ફાઇડ|સેલ્ફોસ|ਫਾਸਫਾਈਡ|ਸੈਲਫਾਸ|செல்பாஸ்|பாஸ்பைடு|ফসফাইড",
     "endosulfan": r"endosulfan|एंडोसल्फान|एण्डोसल्फान|એન્ડોસલ્ફાન",
     "methyl parathion": r"methyl parathion|parathion|पैराथियान|पैराथियॉन|પેરાથીઓન",
     "benomyl": r"benomyl|बेनोमिल",
     "dicofol": r"dicofol|डाइकोफॉल",
-    "paraquat": r"paraquat|gramoxone|पैराक्वाट|ग्रामोक्सोन",
-    "glyphosate": r"glyphosate|round ?up|ग्लाइफोसेट|ग्लायफोसेट|ગ્લાયફોસેટ",
+    "paraquat": r"paraquat|gramoxone|पैराक्वाट|ग्रामोक्सोन|పారాక్వా|గ్రామోక్సో|પેરાક્વા|பாராகுவா|पॅराक्व",
+    "glyphosate": r"glyphosate|round ?up|ग्लाइफोसेट|ग्लायफोसेट|ગ્લાયફોસેટ|గ్లైఫో|கிளைபோச|ग्लाइफोसे",
 }
 _PATTERNS = {name: re.compile(p, re.IGNORECASE) for name, p in MOLECULES.items()}
 
