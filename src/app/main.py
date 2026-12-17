@@ -37,7 +37,7 @@ from datetime import date as _date
 
 # Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
 # the notice only asks the advisor to confirm current registration before repeating advice.
-from krishi_khoj.safety import pesticides_to_check  # noqa: E402
+from krishi_khoj.safety import pesticides_to_check, status as pest_status  # noqa: E402
 
 
 def _esc(text) -> str:
@@ -49,6 +49,30 @@ def match_label(score: float) -> str:
     # One band only: the score is closeness in meaning, not a calibrated correctness level.
     cut = eng.settings.get("abstain_below")
     return "Close in meaning" if cut is None or score >= cut else "Weak"
+
+def pesticide_notes(text: str) -> list[str]:
+    """One note per status, from the official PPQS list (31.03.2024); see krishi_khoj.safety."""
+    chems = pesticides_to_check(text)
+    banned = [c for c in chems if pest_status(c) == "banned"]
+    restricted = [f"{c} ({pest_status(c)[12:]})" for c in chems if pest_status(c).startswith("restricted")]
+    other = [c for c in chems if pest_status(c) == "check"]
+    out = []
+    if banned:
+        out.append(f"⛔ Names **{', '.join(banned)}**: banned in India (PPQS list, 31 Mar 2024). Do not advise it.")
+    if restricted:
+        out.append(f"⚠️ Names **{'; '.join(restricted)}**: restricted use (PPQS list, 31 Mar 2024).")
+    if other:
+        out.append(f"⚠️ Names **{', '.join(other)}**: confirm current registration for this crop (CIB&RC) before advising.")
+    return out
+
+
+def record_notes(r) -> list[str]:
+    """The same age and pesticide checks for every record shown, whatever its role on the page."""
+    year = str(r.get("CreatedOn", ""))[:4]
+    age = _date.today().year - int(year) if year.isdigit() else None
+    notes = [f"🕒 Given {age} years ago: check it still applies."] if age is not None and age >= 5 else []
+    return notes + pesticide_notes(r["KccAns"])
+
 
 def card(hit, i: int, reader_script: str | None = None) -> None:
     r = hit.row
@@ -69,15 +93,9 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
                     f"<small>📖 <b>In {SCRIPT_NAMES.get(reader_script, reader_script)}</b>, the closest record you can read "
                     f"(similarity {ts:.2f}; a separate KCC record, not a translation): <i>{_esc(tr['QueryText'])}</i>: "
                     f"{_esc(tr['KccAns'])}</small>", unsafe_allow_html=True)
-        year = str(r.get("CreatedOn", ""))[:4]
-        age = _date.today().year - int(year) if year.isdigit() else None
-        notes = []
-        if age is not None and age >= 5:
-            notes.append(f"🕒 Given {age} years ago: check it still applies.")
-        chems = pesticides_to_check(r["KccAns"])
-        if chems:
-            notes.append(f"⚠️ Names **{', '.join(chems)}**. Pesticide rules change: confirm it is currently "
-                         "registered for this crop (CIB&RC) before advising.")
+                for n in record_notes(tr):
+                    st.markdown(f"<small>&nbsp;&nbsp;↳ {n}</small>", unsafe_allow_html=True)
+        notes = record_notes(r)
         if len(r["KccAns"]) < 40:
             notes.append("Brief answer in the original record.")
         for n in notes:
@@ -98,7 +116,7 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
 eng = engine()
 st.title("🌾 Krishi Khoj")
 st.markdown(
-    "**For the Kisan Call Centre advisor on a call.** Ask a farming question in any Indian language. Krishi Khoj finds the expert answers "
+    "**For the Kisan Call Centre advisor on a call.** Ask a farming question in an Indian language (tested: 9 Indian languages, English, romanised Hindi and Hinglish). Krishi Khoj finds the expert answers "
     "Kisan Call Centre advisors have already given, **even when they were written in another language "
     "or script**. It never writes new text: every answer shown is a real KCC record."
 )
@@ -150,9 +168,12 @@ with tab_search:
                                  f"<small>{rt[fld][1]:.0%} of the vote of the {ans.routing.get('_votes', '')} closest past calls (a suggestion, not a diagnosis)</small>",
                                  unsafe_allow_html=True)
         if ans.result.abstained:
-            st.info("No reliable past answer for this question. Best match score "
-                    f"{ans.result.top_score:.2f} is below the threshold measured on held-out data. "
-                    "Route it to a subject expert.")
+            cut = eng.settings.get("abstain_below") or 0
+            why = (f"Best match score {ans.result.top_score:.2f} is below the threshold measured on held-out data."
+                   if ans.result.top_score < cut else
+                   f"Only a few past records are close (fewer than {eng.settings.get('min_support', 0)} clear the threshold), "
+                   "so one close record is not enough evidence.")
+            st.info(f"No reliable past answer for this question. {why} Route it to a subject expert.")
         for i, h in enumerate(ans.result.hits, 1):
             card(h, i, ans.query_script)
     if st.session_state.get("mlt"):

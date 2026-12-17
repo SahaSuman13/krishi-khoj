@@ -1,6 +1,6 @@
 # Krishi Khoj
 
-**Ask a farming question in any Indian language and get the answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
+**Ask a farming question in an Indian language (tested: 9 Indian languages, English, romanised Hindi and Hinglish) and get the answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
 
 **Why it is different:** India's Kisan Call Centre (KCC) archive already holds expert answers to most farmer problems, but each answer is locked in the language and script it was logged in. Krishi Khoj is a search tool for the KCC advisor on the call. The advisor finds what colleagues in other states already answered, in any script, and sees:
 - where and when each answer was given;
@@ -12,7 +12,7 @@ There is no chatbot and no generated text. One model, **Param 2 Embedding**, doe
 
 Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). *Khoj* means "search".
 
-![Krishi Khoj: a Gujarati question about pink bollworm in cotton. The top two answers are Gujarati records from Junagadh and Rajkot, each flagged for dichlorvos (DDVP) and triazophos, which must be checked for current registration. The third is a Punjabi record from Mansa on the same pest. "Route to" suggests Plant Protection, Cotton.](extra/screenshot.jpg)
+![Krishi Khoj: a Gujarati question about pink bollworm in cotton. Result 1 is a Gujarati record from Junagadh, flagged: dichlorvos (DDVP) and triazophos are banned in India (PPQS list, 31 Mar 2024). Result 2 is a Punjabi record from Mansa on the same pest; result 3 another Gujarati record. "Route to" suggests Plant Protection, Cotton.](extra/screenshot.jpg)
 
 ## Results at a glance
 
@@ -25,6 +25,8 @@ All numbers are measured on held-out questions that were never used to set any t
 | Questions written in 8 Indian languages (80, labels fixed before the first run): share of the top 5 that match | **46.8%** | 35.5% (gain +11.3, CI +2.0 to +20.5) |
 | Held-out answers in 8 scripts used as questions (353) | **30.0%** | 26.2% (gain +3.9, CI +1.1 to +6.4) |
 | Off-topic questions refused (91, in 10 scripts) | **98.9%** (95% CI 94.0–100%) | n/a |
+| What the app actually shows for the 139 real questions (after grouping and "no reliable answer"): first card matches | **46.0%** (64 of 139; an answer is shown for 128) | n/a |
+| ...a match among the 3 cards shown | **61.2%** (85 of 139) | n/a |
 
 *Matching* means the result has the same crop and the same query type that KCC staff gave the question's own record: a proxy, not an agronomist's judgement (see Limits).
 
@@ -73,7 +75,7 @@ A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farme
 2. **Trust signals on every answer:**
    - the raw similarity, labelled "close in meaning". It measures meaning, not correctness;
    - a note when the answer is five or more years old;
-   - a warning when it names a pesticide whose current registration must be checked: monocrotophos, phorate, carbofuran, dichlorvos (DDVP), triazophos, carbaryl, phosphamidon, aluminium phosphide, methyl parathion, endosulfan, benomyl, dicofol. Names are matched in English and in Hindi, Gujarati, Punjabi, Tamil, Telugu and Bengali spellings taken from the records (`src/krishi_khoj/safety.py`), plus paraquat and glyphosate. 1,413 of the 67,474 records are flagged;
+   - a pesticide note with the **official status** from the Plant Protection Directorate's list of banned and restricted pesticides ([PPQS, updated 31 Mar 2024](https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf)): "banned in India, do not advise it" (e.g. dichlorvos/DDVP, triazophos, phorate, carbaryl, methomyl, alachlor), "restricted use" (monocrotophos, carbofuran, aluminium phosphide), or "confirm registration" for others (paraquat, glyphosate). Names and brands (Nuvan, Thimet, Nuvacron) are matched in English and in Indian-script spellings taken from the records (`src/krishi_khoj/safety.py`). 1,462 of the 67,474 records are flagged, 626 of them for a banned pesticide. The same age and pesticide notes appear on every record shown, including the same-script record under a result;
    - a note when the original answer is brief.
 3. **"No reliable past answer"** in either of two cases:
    - the best match is below a similarity cut-off;
@@ -191,6 +193,8 @@ At least one match in the top 5: 70.0% against 66.3%, a difference that is not s
 
 ## Limits and known failures (read before trusting it)
 
+- **Who wrote the questions:** all 139 real questions are KCC call summaries in Latin script. The 80 native-script questions were written by us, not by farmers. Fresh questions from advisors and farmers are the next test.
+- **"No reliable answer" counts records, not independent sources:** several near-identical KCC records can together pass the support check.
 - **No agronomist grading or advisor study yet.** "Match" is the crop + query-type proxy. Time saved and workflow fit are hypotheses, not results. A blind grading kit is ready in `evaluation/make_blind_set.py` and `evaluation/score_blind.py`.
 - **Similar is not identical.** A close match can describe a different cause, and local conditions (state, season, variety, soil) change the right advice. The advisor must judge whether it applies. Old answers can be out of date, which is why the age and pesticide notes exist.
 - **Weak spots we found:**

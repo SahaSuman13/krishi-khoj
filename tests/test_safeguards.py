@@ -66,3 +66,35 @@ def test_pesticide_check_catches_brands_and_review_cases():
     for text, molecule in cases.items():
         assert molecule in pesticides_to_check(text), text
     assert pesticides_to_check("मैग्नीशियम क्लोराइड और डाइक्लोराइड") == []
+
+
+def test_pesticide_status_follows_official_list():
+    from krishi_khoj.safety import pesticides_to_check, status
+    found = pesticides_to_check("SPRAY METHOMYL 40%SP @ 1 GM/ LIT; Alachlor 2 l/ha; DDVP 1 ml")
+    assert {"methomyl", "alachlor", "dichlorvos (DDVP)"} <= set(found)
+    assert all(status(n) == "banned" for n in found)
+    assert status("monocrotophos").startswith("restricted")
+    assert status("glyphosate") == "check"
+
+
+def test_api_wait_respects_overall_deadline(monkeypatch):
+    import time
+    import httpx
+    from krishi_khoj import embed
+
+    def slow(*a, timeout=None, **k):
+        time.sleep(min(timeout, 0.3))
+        raise httpx.ConnectTimeout("slow")
+
+    monkeypatch.setattr(embed.httpx, "post", slow)
+    monkeypatch.setenv("PARAM_DEADLINE", "1")
+    monkeypatch.setenv("PARAM_RETRIES", "10")
+    monkeypatch.setenv("PARAM_API_KEY", "x")
+    monkeypatch.setenv("PARAM_API_BASE", "http://127.0.0.1:9")
+    monkeypatch.setattr(embed, "BACKEND", "api", raising=False)
+    t0 = time.monotonic()
+    try:
+        embed._request(["x"], "query")
+    except Exception:
+        pass
+    assert time.monotonic() - t0 < 2.0

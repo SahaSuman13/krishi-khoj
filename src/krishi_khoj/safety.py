@@ -1,8 +1,12 @@
-"""Pesticides whose registration an advisor must check before repeating an old answer.
+"""Pesticides an advisor must check before repeating an old answer.
 
-Banned, restricted or withdrawn for some uses in India at some point; rules change, so the
-app does not say which applies, only that it must be checked (CIB&RC). Names are matched in
-English and in the Indian scripts of the archive, using spellings found in the records.
+STATUS comes from the official "List of pesticides which are banned, refused registration
+and restricted in use" (Directorate of Plant Protection, Quarantine & Storage, updated
+31.03.2024): https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf
+Molecules not on that list (paraquat, glyphosate) are only flagged "check registration".
+Rules change after that date, so every flag still asks the advisor to confirm (CIB&RC).
+Names are matched in English and in the Indian scripts of the archive, using spellings
+found in the records.
 """
 
 import re
@@ -10,6 +14,14 @@ import re
 # One entry per molecule: English forms first, then Indian-script stems (no word boundaries,
 # because Indian-script words often carry attached case endings).
 MOLECULES = {
+    "methomyl": r"methomyl|lannate|मेथोमिल|मिथोमिल|મેથોમાઈલ|మిథోమిల్",
+    "alachlor": r"alachlor|\blasso\b|एलाक्लोर|ऐलाक्लोर|अलाक्लोर",
+    "diazinon": r"diazinon|डायजिनॉन|डाइजिनॉन",
+    "fenthion": r"fenthion|lebaycid|फेंथियान|फेन्थियान",
+    "thiometon": r"thiometon|ekatin",
+    "tridemorph": r"tridemorph|calixin|कैलिक्सिन",
+    "dinocap": r"dinocap|karathane|कैराथेन",
+    "fenarimol": r"fenarimol",
     "monocrotophos": r"monocrotophos|monocrotofos|monocrotophas|मोनोक्रोटोफ|મોનોક્રોટોફ|ਮੋਨੋਕਰੋਟੋਫ|மோனோகுரோட|மோனோக்ரோட|మొనోక్రోటో|మోనోక్రోటో|మోనొక్రోటో|মনোক্রোটো|nuvacron|नुवाक्रॉन|नुवाक्रान",
     "phorate": r"phorate|phoret|thimet|फोरेट|ફોરેટ|ਫੋਰੇਟ|போரேட்|ఫోరేట్|ফোরেট|थ[िी]मेट|थायमेट|ਥਿਮੇਟ|થીમેટ",
     "carbofuran": r"carbofuran|furadan|कार्बोफ्यूरान|कार्बोफ्युरान|कार्बोफुरान|કર્બોફ્યુરાન|કાર્બોફ્યુરાન|ਕਾਰਬੋਫੂਰਾਨ|ਕਾਰਬੋਫਿਊਰਾਨ|கார்போபியூரான்|கார்போஃபியூரான்|కార్బోఫ్యూరాన్|কার্বোফুরান",
@@ -26,6 +38,23 @@ MOLECULES = {
     "glyphosate": r"glyphosate|round ?up|ग्लाइफोसेट|ग्लायफोसेट|ગ્લાયફોસેટ|గ్లైఫో|கிளைபோச|ग्लाइफोसे",
 }
 _PATTERNS = {name: re.compile(p, re.IGNORECASE) for name, p in MOLECULES.items()}
+
+
+_BANNED = {"alachlor", "benomyl", "carbaryl", "diazinon", "dichlorvos (DDVP)", "dicofol", "dinocap",
+           "endosulfan", "fenarimol", "fenthion", "methomyl", "methyl parathion", "phorate",
+           "phosphamidon", "thiometon", "triazophos", "tridemorph"}
+_RESTRICTED = {"aluminium phosphide": "use only by approved operators, except small tablets",
+               "carbofuran": "only the 3% encapsulated granule (CG) remains",
+               "monocrotophos": "banned on vegetables; 36% SL being discontinued"}
+
+
+def status(name: str) -> str:
+    """Official status on the 31.03.2024 PPQS list: 'banned', 'restricted: ...' or 'check'."""
+    if name in _BANNED:
+        return "banned"
+    if name in _RESTRICTED:
+        return "restricted: " + _RESTRICTED[name]
+    return "check"
 
 
 def pesticides_to_check(text: str) -> list[str]:

@@ -94,23 +94,28 @@ def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
     # and PARAM_TIMEOUT low so an advisor gets a clear error in seconds, not minutes.
     retries = int(os.environ.get("PARAM_RETRIES", "40"))
     timeout = float(os.environ.get("PARAM_TIMEOUT", "180"))
-    deadline = time.time() + float(os.environ.get("PARAM_DEADLINE", "1e9"))  # total wait cap
+    # One overall deadline: each attempt and each back-off is clamped to the time left.
+    deadline = time.monotonic() + float(os.environ.get("PARAM_DEADLINE", "1e9"))
+
+    def left() -> float:
+        return deadline - time.monotonic()
+
     for attempt in range(retries):
-        if time.time() > deadline:
+        if left() <= 0.5:
             break
         try:
             r = httpx.post(
                 f"{base}/embeddings",
                 json=body,
                 headers={"Authorization": f"Bearer {key}"},
-                timeout=timeout,
+                timeout=min(timeout, left()),
             )
         except httpx.TransportError:
-            time.sleep(delay)
+            time.sleep(max(0.0, min(delay, left())))
             delay = min(delay * 2, 120 if retries > 5 else 4)
             continue
         if r.status_code == 429 or r.status_code >= 500:
-            time.sleep(delay)
+            time.sleep(max(0.0, min(delay, left())))
             delay = min(delay * 2, 120 if retries > 5 else 4)
             continue
         if r.status_code != 200:
