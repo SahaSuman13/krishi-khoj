@@ -1,0 +1,42 @@
+"""Regression tests for the safeguards: cut-off, support check and routing evidence."""
+
+import numpy as np
+import pandas as pd
+
+from krishi_khoj.insight import route
+from krishi_khoj.rank import Index, search
+
+
+def _index(scores_wanted, labels):
+    # Build unit vectors whose dot product with q = e0 equals the wanted score.
+    n = len(scores_wanted)
+    v = np.zeros((n, n + 1), dtype=np.float32)
+    for i, s in enumerate(scores_wanted):
+        v[i, 0] = s
+        v[i, i + 1] = np.sqrt(1 - s * s)
+    recs = pd.DataFrame({"rid": [f"r{i}" for i in range(n)], "ans_script": "Latn",
+                         "QueryType": labels, "Crop": labels})
+    q = np.zeros(n + 1, dtype=np.float32)
+    q[0] = 1
+    return Index(v, recs, {}), q
+
+
+def test_cutoff_abstains():
+    idx, q = _index([0.5, 0.4], ["A", "B"])
+    assert search(idx, q, "Latn", abstain_below=0.6).abstained
+
+
+def test_support_check_abstains_on_lonely_match():
+    idx, q = _index([0.7, 0.5, 0.5, 0.5], ["A", "B", "B", "B"])
+    assert not search(idx, q, "Latn", abstain_below=0.6).abstained
+    assert search(idx, q, "Latn", abstain_below=0.6, min_support=3).abstained
+
+
+def test_routing_ignores_records_below_cutoff():
+    # One close record (A) and 14 weak ones (B): the audit's counter-example.
+    scores = np.array([0.64] + [0.62] * 14)
+    recs = pd.DataFrame({"QueryType": ["A"] + ["B"] * 14, "Crop": ["A"] + ["B"] * 14})
+    gated = np.where(scores >= 0.6278, scores, -np.inf)
+    assert np.isfinite(gated).sum() == 1  # the product needs >= 3 such records to suggest a route
+    ungated = route(scores, recs, k=15)
+    assert ungated["QueryType"][0] == "B"  # why the gate exists

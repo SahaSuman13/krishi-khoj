@@ -1,6 +1,7 @@
 """The only place in the product that calls a model: Param 2 Embedding.
 
-Every request goes to the Param 2 Embedding API. Each text is embedded at most once:
+Every request goes to the Param 2 Embedding API, or, with PARAM_BACKEND=local, to the same
+open Param 2 weights run on this machine (local_param2.py). Each text is embedded at most once:
 vectors are cached on disk under a hash of (kind, text). With OFFLINE=1 the cache is
 the only source, so the app keeps working after the event API closes.
 """
@@ -68,8 +69,19 @@ def _model_input(text: str, kind: Kind) -> str:
     return text
 
 
+BACKEND = os.environ.get("PARAM_BACKEND", "api")
+
+
 def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
     global calls_made
+    if BACKEND == "local":
+        from krishi_khoj import local_param2
+
+        instr = QUERY_INSTRUCTION if kind == "query" and QUERY_MODE == "field" else None
+        vecs = local_param2.encode(inputs, instr, DIM)
+        with _lock:
+            calls_made += 1
+        return vecs
     base = os.environ.get("PARAM_API_BASE", "").rstrip("/")
     key = os.environ.get("PARAM_API_KEY", "")
     if not base or not key:
@@ -82,7 +94,10 @@ def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
     # and PARAM_TIMEOUT low so an advisor gets a clear error in seconds, not minutes.
     retries = int(os.environ.get("PARAM_RETRIES", "40"))
     timeout = float(os.environ.get("PARAM_TIMEOUT", "180"))
+    deadline = time.time() + float(os.environ.get("PARAM_DEADLINE", "1e9"))  # total wait cap
     for attempt in range(retries):
+        if time.time() > deadline:
+            break
         try:
             r = httpx.post(
                 f"{base}/embeddings",
@@ -104,7 +119,7 @@ def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
             calls_made += 1
         data = sorted(r.json()["data"], key=lambda d: d["index"])
         return np.asarray([d["embedding"] for d in data], dtype=np.float32)
-    raise RuntimeError("Param 2 API kept returning 429/5xx")
+    raise RuntimeError("Param 2 API did not answer in time (429/5xx or timeout)")
 
 
 def _normalise(m: np.ndarray) -> np.ndarray:

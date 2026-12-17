@@ -23,7 +23,8 @@ def _normalise(v: np.ndarray) -> np.ndarray:
 def route(scores: np.ndarray, records: pd.DataFrame, k: int = 15,
           fields: tuple[str, ...] = ("QueryType", "Crop")) -> dict[str, tuple[str, float]]:
     """Weighted vote of the k nearest records. Returns {field: (label, share of vote)}."""
-    top = np.argpartition(-scores, k)[:k]
+    top = np.argpartition(-scores, min(k, len(scores) - 1))[:k]
+    top = top[np.isfinite(scores[top])]
     w = np.clip(scores[top], 0, None) ** 4  # sharpen: the closest records count most
     out = {}
     for f in fields:

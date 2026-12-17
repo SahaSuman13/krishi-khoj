@@ -148,7 +148,11 @@ def main() -> None:
     questions = {}
     qpath = IDX / "eval_questions.parquet"
     if qpath.exists():
-        qq = pd.read_parquet(qpath)
+        qq_all = pd.read_parquet(qpath)
+        # The first 30% calibrate the "no reliable answer" cut-off (dev); every number
+        # reported here comes from the remaining 70% only (locked test).
+        n_dev_q = int(0.3 * len(qq_all))
+        qq = qq_all.iloc[n_dev_q:].reset_index(drop=True)
         try:
             qqv = embed.embed_texts(qq["QueryText"].tolist(), "query")
         except embed.OfflineMiss:
@@ -165,6 +169,7 @@ def main() -> None:
             mq = metrics(sq[main_name_q], relq)["label_match@5"]
             questions["_paired_vs_tfidf"] = ci(mq - metrics(sq["Char n-gram TF-IDF"], relq)["label_match@5"])
             questions["_n"] = len(qq)
+            questions["_n_dev_for_cutoff"] = n_dev_q
             # Does sending the instruction as an API field (product) beat pasting it into
             # the text (older form)? Same questions, paired bootstrap.
             try:
@@ -216,6 +221,7 @@ def main() -> None:
     # Abstain threshold: keep 90% of in-domain dev questions answered (10th percentile of
     # their top scores). Chosen on dev only, then checked on the separate test sets below.
     threshold = float(np.quantile(top_score, 0.10))
+    min_support = 0
     # Users type short questions, which score lower than long answers. When real questions
     # exist, set the cut-off on the first 30% of them (their dev part): keep 98% answered.
     qpath_ = IDX / "eval_questions.parquet"
@@ -224,12 +230,38 @@ def main() -> None:
             qv_ = embed.embed_texts(pd.read_parquet(qpath_)["QueryText"].tolist(), "query")
             qtop = (qv_ @ vecs.T).max(axis=1)
             threshold = float(np.quantile(qtop[: int(0.3 * len(qtop))], 0.02))
+            # Support: how many records clear the cut-off. Set on the same dev part only:
+            # the 2nd percentile among dev questions that clear it (keeps ~98% of them).
+            dev_s = qv_[: int(0.3 * len(qtop))] @ vecs.T
+            cnt = (dev_s >= threshold).sum(axis=1)[dev_s.max(axis=1) >= threshold]
+            min_support = int(max(2, np.floor(np.quantile(cnt, 0.02))))
         except embed.OfflineMiss:
             pass
     # "High" match label: lowest score band whose top-1 precision on dev is at least 0.45.
     high = next((c["threshold"] for c in curve if c["top1_precision"] >= 0.45), curve[-1]["threshold"])
     Path("data/index/settings.json").write_text(json.dumps(
-        {"abstain_below": round(threshold, 4), "dup_threshold": 0.95, "centre": False, "label_boost": 0.0, "high_match": high}, indent=1))
+        {"abstain_below": round(threshold, 4), "min_support": min_support, "dup_threshold": 0.95, "centre": False, "label_boost": 0.0, "high_match": high}, indent=1))
+
+    # Product path on the locked real-question test part: is an answer shown, and how often is
+    # the route suggestion (vote of neighbours that clear the cut-off, at least 3) right?
+    product = {}
+    if questions:
+        sc = sq[main_name_q]
+        top_q = sc.max(axis=1)
+        ok_q = (top_q >= threshold) & ((sc >= threshold).sum(axis=1) >= min_support)
+        product["answered"] = float(ok_q.mean())
+        for fld in ("QueryType", "Crop"):
+            hits_, shown = [], 0
+            for i in range(len(qq)):
+                s_i = np.where(sc[i] >= threshold, sc[i], -np.inf)
+                k = int(min(15, np.isfinite(s_i).sum()))
+                if not ok_q[i] or k < 3:
+                    continue
+                shown += 1
+                hits_.append(route(s_i, recs, k=k, fields=(fld,)).get(fld, ("", 0))[0] == qq.loc[i, fld])
+            product[f"route_{fld}_shown"] = shown / len(qq)
+            product[f"route_{fld}_accuracy"] = ci(np.asarray(hits_, dtype=float)) if hits_ else None
+            product[f"route_{fld}_majority"] = float((qq[fld] == recs[fld].value_counts().index[0]).mean())
 
     # Team-written stress tests: romanised, code-mixed, hard negatives, out-of-domain.
     extra = pd.read_csv(Path(__file__).with_name("extra_queries.csv"), keep_default_na=False)
@@ -245,8 +277,16 @@ def main() -> None:
             ix = g.index.to_numpy()
             if name == "no_answer":
                 in_dom = es[extra["set"] != "no_answer"].max(axis=1)
-                stress[name] = {"n": len(ix), "abstained": float((es[ix].max(axis=1) < threshold).mean()),
-                                "answered_in_domain": float((in_dom >= threshold).mean())}
+                from scipy.stats import beta
+                def refused(m):
+                    return (m.max(axis=1) < threshold) | ((m >= threshold).sum(axis=1) < min_support)
+                n_ab = int(refused(es[ix]).sum())
+                lo = float(beta.ppf(0.025, n_ab, len(ix) - n_ab + 1)) if n_ab else 0.0
+                hi = float(beta.ppf(0.975, n_ab + 1, len(ix) - n_ab)) if n_ab < len(ix) else 1.0
+                stress[name] = {"n": len(ix), "abstained": n_ab / len(ix), "abstained_ci95": [lo, hi],
+                                "answered_in_domain": float((~refused(es[extra["set"] != "no_answer"])).mean()),
+                                "missed": extra.loc[ix][~refused(es[ix])]["query"].tolist(),
+                                "min_support": min_support}
                 continue
             def lm(sc):
                 top = np.argsort(-sc[ix], axis=1)[:, :K]
@@ -272,7 +312,7 @@ def main() -> None:
                       "score": round(float(s_test[i, best[i]]), 3)})
 
     out = {"index_rows": len(recs), "test_queries": int(test.sum()), "dev_queries": int(dev.sum()),
-           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "questions": questions, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
+           "methods": table, "per_script": per_script, "routing": routing, "stress": stress, "paired": paired_tests, "questions": questions, "product_path": product, "cross_script": cross, "abstain_threshold": threshold, "abstain_curve_dev": curve, "failures": fails}
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "eval.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     (REPORTS / "eval.md").write_text(render(out), encoding="utf-8")

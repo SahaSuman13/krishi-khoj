@@ -5,10 +5,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import html as _html
 import os
 
 # Interactive use: fail within seconds if the embedding service is down.
 os.environ.setdefault("PARAM_RETRIES", "3")
+os.environ.setdefault("PARAM_DEADLINE", "30")  # an advisor waits at most ~30 s, then gets a clear error
 os.environ.setdefault("PARAM_TIMEOUT", "20")
 import streamlit as st
 
@@ -42,6 +44,11 @@ CHECK_MOLECULES = ["monocrotophos", "monocrotofos", "phorate", "phoret", "thimet
 _CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
 
 
+def _esc(text) -> str:
+    """Record text is untrusted: escape it before any HTML rendering."""
+    return _html.escape(str(text))
+
+
 def match_label(score: float) -> str:
     # One band only: the score is closeness in meaning, not a calibrated correctness level.
     cut = eng.settings.get("abstain_below")
@@ -64,8 +71,8 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
                 tr, ts = twin
                 st.markdown(
                     f"<small>📖 <b>In {SCRIPT_NAMES.get(reader_script, reader_script)}</b>, the closest record you can read "
-                    f"(similarity {ts:.2f}; a separate KCC record, not a translation): <i>{tr['QueryText']}</i>: "
-                    f"{tr['KccAns']}</small>", unsafe_allow_html=True)
+                    f"(similarity {ts:.2f}; a separate KCC record, not a translation): <i>{_esc(tr['QueryText'])}</i>: "
+                    f"{_esc(tr['KccAns'])}</small>", unsafe_allow_html=True)
         year = str(r.get("CreatedOn", ""))[:4]
         age = _date.today().year - int(year) if year.isdigit() else None
         notes = []
@@ -89,6 +96,7 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
         st.caption(line)
         if st.button("More like this", key=f"mlt-{r['rid']}-{i}"):
             st.session_state["mlt"] = r["rid"]
+            st.session_state["mlt_q"] = st.session_state.get("q", "")
 
 
 eng = engine()
@@ -107,18 +115,24 @@ with tab_search:
         if cols[i % 5].button(label, use_container_width=True, key=f"p{i}"):
             st.session_state["q"] = q
     query = st.text_input("Farmer's question", key="q", placeholder="Type in any language…")
-    st.caption("The example buttons always work (stored vectors). A newly typed question needs a Param 2 Embedding "
-               "server; see the README.")
+    if embed.BACKEND == "local":
+        st.caption("Param 2 Embedding runs on this computer: type any question. The first one loads the model (about 20 s).")
+    else:
+        st.caption("The example buttons always work (stored vectors). To type new questions after the event API "
+                   "closes, run Param 2 on this computer: see the README.")
     recs = eng.index.records
     f1, f2 = st.columns(2)
     state = f1.selectbox("State", [""] + sorted(recs["StateName"].dropna().unique().tolist()))
     crop = f2.selectbox("Crop", [""] + recs["Crop"].value_counts().head(150).index.tolist())
+    if st.session_state.get("mlt_q") != query:
+        st.session_state.pop("mlt", None)  # a new question clears the old "More like this"
     if query:
         try:
             ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop})
         except embed.OfflineMiss:
-            st.warning("New questions need a Param 2 Embedding server. The event API closed after the event; "
-                       "point PARAM_API_BASE at a self-hosted Param 2 server (see README) or pick an example above.")
+            st.warning("A new question needs Param 2 Embedding. Run it on this computer (no GPU needed): "
+                       "`uv sync --extra local`, then start the app with PARAM_BACKEND=local (see README). "
+                       "Or pick an example above.")
             st.stop()
         except RuntimeError as err:
             st.error("The Param 2 Embedding service did not answer, so this new question could not be searched. "
@@ -129,13 +143,15 @@ with tab_search:
             f"{ans.latency_ms:.0f} ms · Param 2 calls for this question: {ans.model_calls}"
             + (" (vector from cache)" if ans.from_cache else "")
         )
-        rt = ans.routing
+        rt = {k: v for k, v in ans.routing.items() if not k.startswith("_")}
+        if not rt and not ans.result.abstained:
+            st.caption("Route to: too few close past calls to suggest one.")
         if rt:
             c1, c2 = st.columns(2)
             for col, fld, label in ((c1, "QueryType", "Route to: query type"), (c2, "Crop", "Likely crop")):
                 if fld in rt:
                     col.markdown(f"<small>{label}</small><br><b style='font-size:1.25rem'>{rt[fld][0]}</b><br>"
-                                 f"<small>{rt[fld][1]:.0%} of the vote of the nearest past calls (a suggestion, not a diagnosis)</small>",
+                                 f"<small>{rt[fld][1]:.0%} of the vote of the {ans.routing.get('_votes', '')} closest past calls (a suggestion, not a diagnosis)</small>",
                                  unsafe_allow_html=True)
         if ans.result.abstained:
             st.info("No reliable past answer for this question. Best match score "

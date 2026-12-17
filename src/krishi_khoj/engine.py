@@ -18,6 +18,7 @@ from krishi_khoj.store import load_vectors
 
 INDEX_DIR = Path("data/index")
 SETTINGS = INDEX_DIR / "settings.json"  # thresholds measured on the dev split
+MIN_ROUTE_VOTES = 3  # below this many close past calls, no route is suggested
 
 
 @dataclass
@@ -35,6 +36,11 @@ class Engine:
         vecs = load_vectors(index_dir).astype(np.float32)
         vecs /= np.clip(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-12, None)
         recs = pd.read_parquet(index_dir / "records.parquet")
+        # Refuse a corrupt or mismatched index instead of returning wrong neighbours.
+        if vecs.ndim != 2 or vecs.shape[0] != len(recs):
+            raise ValueError(f"index mismatch: {vecs.shape} vectors for {len(recs)} records")
+        if not np.isfinite(vecs).all() or (np.linalg.norm(vecs, axis=1) < 1e-6).any():
+            raise ValueError("index has non-finite or zero vectors")
         self.meta = json.loads((index_dir / "meta.json").read_text(encoding="utf-8"))
         self.index = Index(vecs, recs, script_means(vecs, recs["ans_script"].tolist()))
         self.settings = {"dup_threshold": 0.95, "abstain_below": None, "centre": False}
@@ -61,6 +67,7 @@ class Engine:
             dup_threshold=self.settings["dup_threshold"],
             abstain_below=self.settings["abstain_below"],
             allowed=allowed,
+            min_support=int(self.settings.get("min_support", 0)),
         )
         cut = self.settings["abstain_below"]
         if cut is not None and not res.abstained:
@@ -68,13 +75,17 @@ class Engine:
             res.hits = [h for h in res.hits if h.score >= cut]
         routing = {}
         if not res.abstained:
-            # Vote only among records the search was allowed to use (same filters).
+            # Vote only among records the search was allowed to use (same filters) AND that
+            # clear the same cut-off as the cards: weak neighbours must not outvote close ones.
             scores = self.index.vectors @ q
             if allowed is not None:
                 scores = np.where(allowed, scores, -np.inf)
-            k_route = int(min(15, np.isfinite(scores).sum() - 1))
-            if k_route >= 3:
+            if cut is not None:
+                scores = np.where(scores >= cut, scores, -np.inf)
+            k_route = int(min(15, np.isfinite(scores).sum()))
+            if k_route >= MIN_ROUTE_VOTES:
                 routing = route(scores, self.index.records, k=k_route)
+                routing["_votes"] = k_route
         calls = embed.calls_made - before
         return Answer(res, qs, (time.time() - t) * 1000, calls, calls == 0, routing)
 
@@ -84,8 +95,12 @@ class Engine:
         i = int(np.flatnonzero(recs["rid"].to_numpy() == rid)[0])
         allowed = np.ones(len(recs), dtype=bool)
         allowed[i] = False
-        return search(self.index, self.index.vectors[i], recs.iloc[i]["ans_script"], k,
-                      dup_threshold=self.settings["dup_threshold"], allowed=allowed)
+        res = search(self.index, self.index.vectors[i], recs.iloc[i]["ans_script"], k,
+                     dup_threshold=self.settings["dup_threshold"], allowed=allowed)
+        cut = self.settings["abstain_below"]
+        if cut is not None:
+            res.hits = [h for h in res.hits if h.score >= cut]
+        return res
 
     def in_script(self, rid: str, script: str, min_score: float = 0.90):
         """The stored record closest to `rid` whose answer is written in `script`.

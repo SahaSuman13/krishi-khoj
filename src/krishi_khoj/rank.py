@@ -75,12 +75,20 @@ def search(
     abstain_below: float | None = None,
     allowed: np.ndarray | None = None,
     pool: int = 60,
+    min_support: int = 0,
 ) -> SearchResult:
     docs = index.vectors
     if centre:
         q = index.centred(q[None, :], [q_script])[0]
         docs = index.centred_docs
     scores = docs @ q
+    # Support check: a farming question the archive knows has many close past records; an
+    # off-topic one that happens to resemble a single record has very few. Counted over the
+    # whole archive (before filters), so a narrow state or crop filter does not trigger it.
+    if abstain_below is not None and min_support > 1:
+        support = int((scores >= abstain_below).sum())
+        if support < min_support:
+            return SearchResult([], True, float(scores.max()))
     if allowed is not None:
         scores = np.where(allowed, scores, -np.inf)
     top = np.argpartition(-scores, min(pool, len(scores) - 1))[:pool]

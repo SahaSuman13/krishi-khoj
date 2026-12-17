@@ -25,18 +25,18 @@
 | Neighbour-label boost minus plain Param 2 | +0.017 [+0.008 to +0.027] |
 | Rocchio feedback minus plain Param 2 | +0.010 [+0.002 to +0.017] |
 
-**Real questions:** 269 call summaries of held-out records (how questions are actually phrased, mostly English), same relevance rule.
+**Real questions:** 189 call summaries of held-out records (how questions are actually phrased, mostly English), same relevance rule.
 
 | method | label match @5 | hit @5 | MRR @10 |
 |---|---|---|---|
-| Char n-gram TF-IDF | 0.293 [0.253–0.333] | 0.535 [0.483–0.595] | 0.423 [0.373–0.477] |
-| BM25 (words) | 0.248 [0.210–0.288] | 0.502 [0.439–0.565] | 0.375 [0.327–0.428] |
-| Param 2 (1024 dims) | 0.368 [0.320–0.412] | 0.617 [0.561–0.673] | 0.516 [0.462–0.569] |
-| Param 2 + neighbour-label boost (disclosed, off in product) | 0.404 [0.354–0.452] | 0.587 [0.535–0.647] | 0.530 [0.475–0.583] |
+| Char n-gram TF-IDF | 0.297 [0.249–0.346] | 0.534 [0.460–0.603] | 0.415 [0.354–0.475] |
+| BM25 (words) | 0.253 [0.207–0.302] | 0.481 [0.413–0.545] | 0.350 [0.292–0.409] |
+| Param 2 (1024 dims) | 0.371 [0.321–0.426] | 0.630 [0.561–0.698] | 0.517 [0.454–0.579] |
+| Param 2 + neighbour-label boost (disclosed, off in product) | 0.411 [0.351–0.471] | 0.593 [0.524–0.661] | 0.521 [0.452–0.589] |
 
-Param 2 minus TF-IDF on these questions: +0.075 [+0.046 to +0.106].
+Param 2 minus TF-IDF on these questions: +0.074 [+0.037 to +0.108].
 
-Instruction sent as the API's `instruction` field minus instruction pasted into the text: +0.004 [-0.005 to +0.013]; mean cosine between the two query vectors 0.984 (below 1, so the server does use the field).
+Instruction sent as the API's `instruction` field minus instruction pasted into the text: +0.005 [-0.006 to +0.017]; mean cosine between the two query vectors 0.984 (below 1, so the server does use the field).
 
 **Cross-script only:** the same Indian-script questions searched against the English/romanised records alone, so a match cannot come from sharing the question's script.
 
@@ -90,14 +90,14 @@ Instruction sent as the API's `instruction` field minus instruction pasted into 
 | code mixed | 15 | 0.733 | 0.520 |
 | hard negative | 10 | 0.560 | 0.160 |
 
-Out-of-domain questions (passport, cricket, recipes…): 100% of 10 correctly get "no reliable answer" at the threshold 0.628 (set so 98% of real dev questions are answered); 100% of the farming stress questions are still answered.
+Out-of-domain questions (passport, cricket, recipes…): 93% of 91 correctly get "no reliable answer" at the threshold 0.628 (set so 98% of real dev questions are answered); 100% of the farming stress questions are still answered.
 
 **Where it fails (random sample of wrong top results, test split):**
 
+- *আপনি আপনার ব্লক সোহো অধিকর্তার সাথে যোগাযোগ করুন হেল্প ডেস্ক এ গিয়ে আপনার সমস্যার কথা লিখে দেবেন* (Others / Government Schemes) → ask abt sabsidy (Others). suggest: contact gram sevak. (Others / Plant Protection, score 0.664)
 - *Sagarika(Liquid micronutrient) @ ୨ ମିଲି କୁ ୧ ଲିଟର ପାଣି ରେ ମିଶେଇ ସ୍ପ୍ରେ କରିପାରିବେ .* (Paddy (Dhan) / Plant Protection) → NUTRIENT MANAGEMENT RELATED QUERY (Bhindi(Okra/Ladysfinger)). प्लानोफिक्स - 1 ML प्रति 4 लीटर पानी में घोल बना कर छिरकाव करे। मल्टी माइक्रो न्यूट्रिएंट- 2.5 ML  (Bhindi(Okra/Ladysfinger) / Nutrient Management, score 0.777)
-- *--ગુવાર માં પાયા ના ખાતર તરીકે છણિયું ખાતર વર્ષ માં 25 ટન / હેક્ટર, એઝોસ્પિરિલમ અને ફોસ્ફોબેક્ટેરિયા દરેક 2 કિગ્રા / હેક્ટર, નાઇટ્રોજન 25, ફોસ્ફરસ 50 અને પોટેશિ* (Cluster Bean / Fertilizer Use and Availability) → top dressing in paddy (Paddy (Dhan)). recommended for urea 25kg+ potash 15kg/ac (Paddy (Dhan) / Nutrient Management, score 0.805)
-- *પાકમાં સફેદ માખીના નિયંત્રણ માટે તાજું ગૌમૂત્ર 700 મિલી + તાજી છાશ ૨૫૦ મિલી + નીમ ઓઇલ ( લીંબોડી તેલ ) 1500 PPM 30-40 મિલી / પમ્પ માં લઇ ને છંટકાવ કરવો.* (Sesame (Gingelly/Til)/Sesamum / Plant Protection) → Ask about sucking pest control information in Okra crop (Bhindi(Okra/Ladysfinger)). ભીંડા ના પાકમાં સફેદ માખી ના નિયત્રન માટે લીંબોડી નું તેલ 1500 ppm 20મિલી પ્ (Bhindi(Okra/Ladysfinger) / Plant Protection, score 0.835)
-- *বোনার সময় :- বৎসরে ৩ বার তিলের চাষ করা যায় , যেমন খরিফ বা ভাদুই তিল জ্যৈষ্ঠ - আষাঢ় মাসে , শীতকালীন তিল ভাদ্র - আশ্বিন এবং গ্রীষ্মকালীন তিল ফাল্গুন - চৈত্র মা* (Sesame (Gingelly/Til)/Sesamum / Plant Protection) → Farmer asked Sowing Time information of Cowpea crop (Cowpea (Vegetable)). ચોળીનું વાવેતર - ખરીફ સીજન ( જૂન- જુલાઈ) , સમર સીજન (ફેબ્રુઆરી - માર્ચ) માહિનામાં ચોળી (Cowpea (Vegetable) / Seeds and Planting Material, score 0.803)
-- *distance - 45 cm x 15 cm আলু গাছে সার প্রয়োগ (বিঘা প্রতি) :- জমি তৈরির সময় ১.৫ টন জৈবসার ও ২.৫ কেজি অ্যাজোটোব্যাক্টর+ পি এস বি প্রয়োগ করতে হবে। মূল সার হিসাব* (Potato / Cultural Practices) → ASKING ABOUT FERTILIZER REQUIREMENT IN POTATO (Potato). আলুর গাছে সার প্রয়োগ (বিঘা প্রতি) :- জমি তৈরির সময় ১.৫ টন জৈবসার ও ২.৫ কেজি অ্যাজোটোব্যাক্টর+ পি এস বি (Potato / Fertilizer Use and Availability, score 0.863)
+- *আপনি সহজ তথ্য মিত্র কেন্দ্রে যোগাযোগ করবেন অথবা ১৮০০১১৫৫২৬ এই নম্বর এ ফোন করে জেনে নিবেন* (Brinjal / Government Schemes) → SMS nahi aa rahe hai ? (Others). kisan bhai aap mandi rate ke liye 1800-180-4555 pur sampark kare . (Others / Crop Insurance, score 0.751)
+- *ਜੇਕਰ ਝੋਨੇ ਦੀ ਪਨੀਰੀ ਪੁੱਟ ਕੇ 40 ਦਿਨਾਂ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤ ਚ ਲਾਉਣੀ ਸੰਭਵ ਨਾ ਹੋਵੇ ਤਾਂ ਪਨੀਰੀ ਦੀ ਬਿਜਾਈ ਕਰਨ ਦੇ ਇਕ ਮਹੀਨੇ ਬਾਅਦ ਪ੍ਰਤੀ ਕਨਾਲ ਦੇ ਹਿਸਾਬ ਨਾਲ 3.25 ਕਿਲੋ ਯੂਰੀਆ ਪ੍ਰਤੀ ਕਨ* (Paddy (Dhan) / Plant Protection) → ASKING ABOUT TOP DRESSED OF FERTILIZER IN PADDY (Paddy (Dhan)). চাপান সার সার হিসাবে বিঘা প্রতি 19কেজি ইউরিয়া পাসকাঠি ছাড়ার সময় এবং 10 কেজি ইউরিয়া ,2.5-3কেজ (Paddy (Dhan) / Nutrient Management, score 0.763)
+- *ಉಪ ಕೃಷಿ ನಿರ್ದೇಶಕರು (ಯೋಜನೆ) 8277929823 08022074156 08022074114 ಉಪ ಕೃಷಿ ನಿರ್ದೇಶಕರು (ಇ-ಆಡಳಿತ,ರೈ.ಸಂ.ಕೇಂದ್ರ ಮತ್ತು ತರಬೇತಿ, ಪಿಎಂ - ಕಿಸಾನ್ ಮತ್ತು ರಾಷ್ಟ್ರೀಯ ಕೃಷಿ ವಿಕಾಸ ಯೋ* (Khesari (chickling vetch/ grass pea) / Government Schemes) → Query Related to government scheme (Others). जिला कृषि पदाधिकारी का नंबर है इनसे संपर्क करेंगे [phone hidden] (Others / Government Schemes, score 0.788)
 
 Limits: crop + query type is a proxy for "answers the same question"; two records can share labels and still differ, or differ in labels and still help. Baselines run only in this evaluation, never in the app.
