@@ -100,8 +100,8 @@ It **never writes new text.** Everything shown is a real KCC record. Phone numbe
 | `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time: `src/scripts/build_index.py`, `build_question_set.py`, `export_query_cache.py`, `refresh_documents.py`, and `evaluation/run.py` for any question not yet stored | the question, with `instruction: "Retrieve text based on user query."` | Param 2 Embedding |
 | `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none for the examples or in `OFFLINE=1` mode) | the question, with the same `instruction` field | Param 2 Embedding |
 | `src/krishi_khoj/embed.py` → `local_param2.py` (only with `PARAM_BACKEND=local`) | instead of the API, for any of the above | the same text and `instruction`, through the official weights' own `encode` method | Param 2 Embedding (`bharatgenai/Param2-Embedding-1.4B`, on this machine) |
-
-| `evaluation/run.py`, `evaluation/export_outputs.py`, `evaluation/make_blind_set.py`, `src/scripts/snapshot_grown.py`, `apply_filters.py`, `build_topics.py` | evaluation and index upkeep | nothing: stored vectors only (`OFFLINE=1`) | none |
+| `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per record, for one experiment only (rejected, not in the product): `src/scripts/embed_summaries.py` | the record's call summary + crop | Param 2 Embedding |
+| `evaluation/run.py`, `evaluation/export_outputs.py`, `evaluation/make_blind_set.py`, `evaluation/summary_view.py`, `src/scripts/snapshot_grown.py`, `apply_filters.py`, `build_topics.py` | evaluation and index upkeep | nothing: stored vectors only (`OFFLINE=1`) | none |
 
 That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere. The keyword baselines (character n-gram TF-IDF from scikit-learn, BM25 from rank-bm25) are word-count formulas, not trained models. They run only inside `evaluation/` for comparison and never in the product.
 - Script detection is a Unicode-range lookup.
@@ -238,7 +238,6 @@ uv run python src/scripts/snapshot_grown.py
 uv run python src/scripts/apply_filters.py    # cleaning rules; no model call
 uv run python src/scripts/refresh_documents.py
 uv run python src/scripts/apply_filters.py
-uv run python src/scripts/embed_summaries.py
 uv run python -m evaluation.run
 uv run python src/scripts/build_topics.py
 uv run python src/scripts/export_query_cache.py
