@@ -9,9 +9,9 @@
 | BM25 (words) | 0.254 [0.220–0.290] | 0.496 [0.442–0.552] | 0.394 [0.349–0.443] |
 | Param 2 (1024 dims) | 0.300 [0.265–0.337] | 0.538 [0.482–0.589] | 0.432 [0.387–0.479] |
 | Param 2 (512 dims) | 0.293 [0.259–0.331] | 0.516 [0.462–0.564] | 0.423 [0.377–0.472] |
-| Param 2 (256 dims) | 0.283 [0.249–0.322] | 0.507 [0.456–0.561] | 0.418 [0.374–0.463] |
-| Param 2 + script centering | 0.303 [0.267–0.341] | 0.530 [0.476–0.578] | 0.407 [0.363–0.451] |
-| Param 2 + CSLS hub penalty | 0.256 [0.223–0.289] | 0.518 [0.467–0.572] | 0.388 [0.348–0.435] |
+| Param 2 (256 dims) | 0.282 [0.247–0.320] | 0.507 [0.456–0.561] | 0.418 [0.374–0.463] |
+| Param 2 + script centering | 0.303 [0.267–0.341] | 0.527 [0.473–0.575] | 0.408 [0.363–0.453] |
+| Param 2 + CSLS hub penalty | 0.254 [0.221–0.287] | 0.518 [0.467–0.572] | 0.388 [0.348–0.435] |
 | Param 2 + feedback (Rocchio) | 0.315 [0.276–0.349] | 0.533 [0.482–0.584] | 0.429 [0.384–0.475] |
 | Param 2 + feedback + CSLS | 0.299 [0.266–0.337] | 0.521 [0.467–0.575] | 0.419 [0.375–0.470] |
 | Param 2 + neighbour-label boost (lambda=0.1, set on dev) | 0.346 [0.305–0.390] | 0.496 [0.439–0.547] | 0.440 [0.391–0.490] |
@@ -31,12 +31,12 @@
 |---|---|---|---|
 | Char n-gram TF-IDF | 0.328 [0.263–0.394] | 0.525 [0.439–0.604] | 0.427 [0.350–0.502] |
 | BM25 (words) | 0.271 [0.212–0.328] | 0.475 [0.388–0.554] | 0.360 [0.292–0.434] |
-| Param 2 (1024 dims) | 0.446 [0.381–0.511] | 0.712 [0.633–0.784] | 0.571 [0.498–0.644] |
-| Param 2 + neighbour-label boost (disclosed, off in product) | 0.517 [0.442–0.589] | 0.662 [0.590–0.741] | 0.570 [0.487–0.653] |
+| Param 2 (1024 dims) | 0.443 [0.380–0.511] | 0.712 [0.633–0.784] | 0.572 [0.499–0.646] |
+| Param 2 + neighbour-label boost (disclosed, off in product) | 0.517 [0.440–0.588] | 0.662 [0.590–0.741] | 0.570 [0.487–0.653] |
 
-Param 2 minus TF-IDF on these questions: +0.118 [+0.072 to +0.164].
+Param 2 minus TF-IDF on these questions: +0.115 [+0.072 to +0.161].
 
-Instruction sent as the API's `instruction` field minus instruction pasted into the text: +0.016 [-0.004 to +0.036]; mean cosine between the two query vectors 0.984 (below 1, so the server does use the field).
+Instruction sent as the API's `instruction` field minus instruction pasted into the text: +0.014 [-0.006 to +0.035]; mean cosine between the two query vectors 0.984 (below 1, so the server does use the field).
 
 **Cross-script only:** the same Indian-script questions searched against the English/romanised records alone, so a match cannot come from sharing the question's script.
 
@@ -44,8 +44,8 @@ Instruction sent as the API's `instruction` field minus instruction pasted into 
 |---|---|---|---|
 | Char n-gram TF-IDF | 0.152 [0.124–0.184] | 0.312 [0.261–0.365] | 0.253 [0.215–0.294] |
 | BM25 (words) | 0.141 [0.113–0.169] | 0.272 [0.224–0.314] | 0.231 [0.193–0.272] |
-| Param 2 (1024 dims) | 0.210 [0.177–0.244] | 0.394 [0.343–0.445] | 0.305 [0.266–0.349] |
-| Param 2 + neighbour-label boost (lambda=0.1, set on dev) | 0.270 [0.231–0.314] | 0.408 [0.360–0.456] | 0.342 [0.296–0.388] |
+| Param 2 (1024 dims) | 0.210 [0.176–0.243] | 0.394 [0.343–0.445] | 0.305 [0.266–0.349] |
+| Param 2 + neighbour-label boost (lambda=0.1, set on dev) | 0.270 [0.229–0.314] | 0.408 [0.360–0.456] | 0.342 [0.296–0.388] |
 
 **By script (label match @5, test split):**
 
@@ -72,8 +72,8 @@ Instruction sent as the API's `instruction` field minus instruction pasted into 
 | threshold | questions answered | top-1 precision |
 |---|---|---|
 | 0.672 | 100% | 0.350 |
-| 0.771 | 90% | 0.349 |
-| 0.791 | 80% | 0.357 |
+| 0.756 | 90% | 0.333 |
+| 0.790 | 80% | 0.348 |
 | 0.809 | 70% | 0.378 |
 | 0.824 | 60% | 0.393 |
 | 0.831 | 50% | 0.443 |

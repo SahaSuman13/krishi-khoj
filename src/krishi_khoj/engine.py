@@ -11,9 +11,10 @@ import numpy as np
 import pandas as pd
 
 from krishi_khoj import embed
-from krishi_khoj.data import script_of
+from krishi_khoj.data import script_of, usable_mask
 from krishi_khoj.insight import route
-from krishi_khoj.rank import Index, SearchResult, script_means, search
+from krishi_khoj.rank import Index, SearchResult, answer_groups, script_means, search
+from krishi_khoj.safety import pesticides_to_check, status
 from krishi_khoj.store import load_vectors
 
 INDEX_DIR = Path("data/index")
@@ -42,13 +43,43 @@ class Engine:
         if not np.isfinite(vecs).all() or (np.linalg.norm(vecs, axis=1) < 1e-6).any():
             raise ValueError("index has non-finite or zero vectors")
         self.meta = json.loads((index_dir / "meta.json").read_text(encoding="utf-8"))
-        self.index = Index(vecs, recs, script_means(vecs, recs["ans_script"].tolist()))
+        # Records with personal data, garbled text or only a hidden contact are never shown.
+        vecs[~usable_mask(recs["KccAns"])] = 0.0
+        self.index = Index(vecs, recs, script_means(vecs, recs["ans_script"].tolist()),
+                           answer_groups(recs["KccAns"]))
         self.settings = {"dup_threshold": 0.95, "abstain_below": None, "centre": False}
         if SETTINGS.exists():
             self.settings.update(json.loads(SETTINGS.read_text(encoding="utf-8")))
 
     def ask(self, text: str, k: int = 5, *, filters: dict | None = None,
-            centre: bool | None = None) -> Answer:
+            centre: bool | None = None, prefer_script: bool = True,
+            demote_banned: bool = True, prefer_route_crop: bool = True) -> Answer:
+        """Closest past answers for `text`, as the app shows them.
+
+        prefer_script: for a question in an Indian script, answers written in that script
+        come first among the 15 closest (each group still in order of meaning). Questions in
+        Latin script keep the plain order. demote_banned: answers naming a pesticide banned
+        in India (PPQS list) are moved below the others, never hidden.
+        """
+        a = self._ask(text, max(k, 15), filters=filters, centre=centre)
+        hits = a.result.hits
+        if prefer_script and a.query_script != "Latn":
+            hits = [h for h in hits if h.row["ans_script"] == a.query_script] + \
+                   [h for h in hits if h.row["ans_script"] != a.query_script]
+        rc = a.routing.get("Crop", ("", 0))[0] if prefer_route_crop else ""
+        if rc and hits and hits[0].row["Crop"] != rc:
+            # The first card names a different crop from most close past calls: the closest
+            # answer about that crop moves to the top; the rest keep their order.
+            j = next((i for i, h in enumerate(hits) if h.row["Crop"] == rc), None)
+            if j is not None:
+                hits = [hits[j]] + hits[:j] + hits[j + 1:]
+        if demote_banned:
+            hits = sorted(hits, key=lambda h: any(status(n) == "banned" for n in pesticides_to_check(h.row["KccAns"])))
+        a.result.hits = hits[:k]
+        return a
+
+    def _ask(self, text: str, k: int = 5, *, filters: dict | None = None,
+             centre: bool | None = None) -> Answer:
         t = time.time()
         before = embed.calls_made
         q = embed.embed_texts([text], "query")[0]

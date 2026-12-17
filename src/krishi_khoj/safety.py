@@ -14,6 +14,8 @@ import re
 # One entry per molecule: English forms first, then Indian-script stems (no word boundaries,
 # because Indian-script words often carry attached case endings).
 MOLECULES = {
+    "chlorpyrifos": r"chlorpyri?ph?os|chlorpyrifos|chloropyriphos|chlorophyriphos|dursban|"
+                    r"क्लोरपाय|क्लोरोपाय|ક્લોરપાય|ਕਲੋਰਪਾਈ|குளோர்பைரி|క్లోరిపైరి|క్లోర్పైరి|ক্লোরপাইরি",
     "methomyl": r"methomyl|lannate|मेथोमिल|मिथोमिल|મેથોમાઈલ|మిథోమిల్",
     "alachlor": r"alachlor|\blasso\b|एलाक्लोर|ऐलाक्लोर|अलाक्लोर",
     "diazinon": r"diazinon|डायजिनॉन|डाइजिनॉन",
@@ -24,14 +26,14 @@ MOLECULES = {
     "fenarimol": r"fenarimol",
     "monocrotophos": r"monocrotophos|monocrotofos|monocrotophas|मोनोक्रोटोफ|મોનોક્રોટોફ|ਮੋਨੋਕਰੋਟੋਫ|மோனோகுரோட|மோனோக்ரோட|మొనోక్రోటో|మోనోక్రోటో|మోనొక్రోటో|মনোক্রোটো|nuvacron|नुवाक्रॉन|नुवाक्रान",
     "phorate": r"phorate|phoret|thimet|फोरेट|ફોરેટ|ਫੋਰੇਟ|போரேட்|ఫోరేట్|ফোরেট|थ[िी]मेट|थायमेट|ਥਿਮੇਟ|થીમેટ",
-    "carbofuran": r"carbofuran|furadan|कार्बोफ्यूरान|कार्बोफ्युरान|कार्बोफुरान|કર્બોફ્યુરાન|કાર્બોફ્યુરાન|ਕਾਰਬੋਫੂਰਾਨ|ਕਾਰਬੋਫਿਊਰਾਨ|கார்போபியூரான்|கார்போஃபியூரான்|కార్బోఫ్యూరాన్|কার্বোফুরান",
+    "carbofuran": r"carbofuran|furadan|கார்போப்யுரான்|கார்போபியூரான்|कार्बोफ्यूरान|कार्बोफ्युरान|कार्बोफुरान|કર્બોફ્યુરાન|કાર્બોફ્યુરાન|ਕਾਰਬੋਫੂਰਾਨ|ਕਾਰਬੋਫਿਊਰਾਨ|கார்போபியூரான்|கார்போஃபியூரான்|కార్బోఫ్యూరాన్|কার্বোফুরান",
     "dichlorvos (DDVP)": r"dichlorvos|ddvp|nuvan|डीडीवीपी|डाइक्लोरवास|डाईक्लोरवास|ડીડીવીપી|ડાયક્લોરવોસ|டைகுளோர்வ|డైక్లోర్వా|नुवान|नुव्हान|ਨੁਵਾਨ|નુવાન|నువాన్|डा[इईय]क्लोर(?:वो|वा|व्ह)|ਡੈਕਲੋਰਵਾ",
-    "carbaryl": r"carbaryl|sevin|कार्बेरिल|कार्बारिल|કાર્બારીલ|કાર્બારિલ|కార్బరి?ల్",
+    "carbaryl": r"carbaryl|sevin|ਸੇਵਿਨ|ਕਾਰਬਾਰੀਲ|ਕਾਰਬਰਿਲ|कार्बेरिल|कार्बारिल|કાર્બારીલ|કાર્બારિલ|కార్బరి?ల్",
     "phosphamidon": r"phosphamidon|फॉस्फामिडॉन|फास्फामिडान|फॉस्फामिडान|ફોસ્ફામિડોન|ਫੋਸਫੋਮਿਡੋਨ",
-    "triazophos": r"tr[iy]azoph?os|ट्रा[यइई]?[जझ]ोफ|ટ્રા[યઇઈ]?[જઝ]ોફ|ਟ੍?ਰਾ[ਇਈ]ਜ਼?ੋਫ|ట్ర[ైయా]+జోఫ|டிரை?ய?சோபா|ட்ரைஅசோபா",
+    "triazophos": r"tr[iy]?[iy]?azoph?os|trizophos|hostathion|ट्रा[यइई]?[जझ]ो|ट्रा[यइई]?[जझ]ोफ|ટ્રા[યઇઈ]?[જઝ]ોફ|ਟ੍?ਰਾ[ਇਈ]ਜ਼?ੋਫ|ట్ర[ైయా]+జోఫ|டிரை?ய?சோபா|ட்ரைஅசோபா",
     "aluminium phosphide": r"alumin(?:i)?um phosphide|celphos|sulphas|सल्फास|सेल्फास|फास्फाइड|फॉस्फाइड|ફોસ્ફાઈડ|ફોસ્ફાઇડ|સેલ્ફોસ|ਫਾਸਫਾਈਡ|ਸੈਲਫਾਸ|செல்பாஸ்|பாஸ்பைடு|ফসফাইড",
     "endosulfan": r"endosulfan|एंडोसल्फान|एण्डोसल्फान|એન્ડોસલ્ફાન",
-    "methyl parathion": r"methyl parathion|parathion|पैराथियान|पैराथियॉन|પેરાથીઓન",
+    "methyl parathion": r"methyl parathion|parathion|folidol|metacid|फॉलिडोल|फोलिडोल|पैराथियान|पैराथियॉन|પેરાથીઓન",
     "benomyl": r"benomyl|बेनोमिल",
     "dicofol": r"dicofol|डाइकोफॉल",
     "paraquat": r"paraquat|gramoxone|पैराक्वाट|ग्रामोक्सोन|పారాక్వా|గ్రామోక్సో|પેરાક્વા|பாராகுவா|पॅराक्व",
@@ -45,6 +47,7 @@ _BANNED = {"alachlor", "benomyl", "carbaryl", "diazinon", "dichlorvos (DDVP)", "
            "phosphamidon", "thiometon", "triazophos", "tridemorph"}
 _RESTRICTED = {"aluminium phosphide": "use only by approved operators, except small tablets",
                "carbofuran": "only the 3% encapsulated granule (CG) remains",
+               "chlorpyrifos": "not allowed on ber, citrus or tobacco",
                "monocrotophos": "banned on vegetables; 36% SL being discontinued"}
 
 

@@ -21,12 +21,12 @@ All numbers are measured on held-out questions that were never used to set any t
 | | Krishi Khoj (Param 2) | best keyword search |
 |---|---|---|
 | Real farmer questions (139, held out): at least one matching answer in the top 5 | **71.2%** | 52.5% |
-| Real farmer questions: share of the top 5 that match | **44.6%** | 32.8% (gain +11.8 points, 95% CI +7.2 to +16.4) |
+| Real farmer questions: share of the top 5 that match | **44.3%** | 32.8% (gain +11.5 points, 95% CI +7.2 to +16.1) |
 | Questions written in 8 Indian languages (80, labels fixed before the first run): share of the top 5 that match | **46.8%** | 35.5% (gain +11.3, CI +2.0 to +20.5) |
 | Held-out answers in 8 scripts used as questions (353) | **30.0%** | 26.2% (gain +3.9, CI +1.1 to +6.4) |
 | Off-topic questions refused (91, in 10 scripts) | **98.9%** (95% CI 94.0–100%) | n/a |
-| What the app actually shows for the 139 real questions (after grouping and "no reliable answer"): first card matches | **46.0%** (64 of 139; an answer is shown for 128) | n/a |
-| ...a match among the 3 cards shown | **61.2%** (85 of 139) | n/a |
+| What the app actually shows (default settings: crop check, same script first, banned pesticides moved down), 139 real questions: first card matches / a match in the 3 cards | **52.5%** / **61.9%** (plain order of meaning: 46.0% / 61.2%) | n/a |
+| ...the 80 native-script questions: first card / a match in the 3 cards | **60.0%** / **76.2%** (plain order: 48.8% / 65.0%) | n/a |
 
 *Matching* means the result has the same crop and the same query type that KCC staff gave the question's own record: a proxy, not an agronomist's judgement (see Limits).
 
@@ -63,6 +63,17 @@ docker run --gpus all -p 8000:8000 --entrypoint param2-embedding-serve \
 PARAM_API_BASE=http://localhost:8000/v1 PARAM_API_KEY=local uv run streamlit run src/app/main.py
 ```
 
+## Why this matters beyond the hackathon
+
+Tags: **[V]** checked on the source, **[A]** reported by one source, **[L]** our own measurement.
+
+- **The advisory gap is human.** India has about one public extension worker for 1,156 farm holdings, against norms of 1:400 to 1:1,000 ([ICAR, Indian Farming](https://epubs.icar.org.in/index.php/IndFarm/article/download/86718/35479/221914); [Down To Earth](https://www.downtoearth.org.in/science-technology/50-000-dedicated-scientists-still-agriculture-is-an-orphan-of-science-59570)) **[A]**. Each advisor's time is the scarce resource.
+- **The knowledge already exists.** The Kisan Call Centre archive holds about 34–40 million answered calls since 2006 ([ICAR KCC-CHAKSHU](https://kcc-chakshu.icar.gov.in/); [KisanQRS](https://arxiv.org/abs/2411.08883)) **[A]**, published as open data ([data.gov.in](https://www.data.gov.in/)) **[V]**. In our 67,474-record slice, 28.3% of records repeat another record's exact answer, and 92% of held-out real questions find a past answer that clears our measured threshold **[L]**. The problem is finding it across scripts, which is what Param 2 does.
+- **The market is moving to AI advisory.** Digital Green's Farmer.Chat (a generative assistant) reports over 460,000 farmers reached, with Cisco Foundation support ([Cisco](https://www.clinicalleader.com/doc/cisco-investing-in-ai-digital-innovation-for-india-s-farming-future-0001)) and Rockefeller Foundation backing for a national scale-up in India ([Rockefeller](https://www.rockefellerfoundation.org/grantee-impact-stories/how-an-ai-based-app-is-bridging-the-information-gap-for-indias-farmers/)), and is linked to the government's VISTAAR advisory infrastructure **[A]**. Indian-language AI is attracting capital: Sarvam AI raised a $300M Series B at $1.5B ([Sarvam](https://www.sarvam.ai/announcing-series-b)) **[V]**.
+- **Our wedge, and why it is different:** generative assistants write new text, which can invent a dose. Krishi Khoj only retrieves answers that trained KCC advisors already gave, with state, date, original script and an official pesticide status. That makes it a grounding layer that any advisory product (KCC desks, KVKs, VISTAAR-style apps, chat assistants) can sit on, and it runs on one sovereign Indian model.
+- **What it shows about embedding models (for BharatGen):** multilingual retrievers are known to prefer answers in the question's own language ([LAReQA](https://arxiv.org/abs/2004.05484)) **[V]**, and cross-lingual retrieval in Indian languages is still hard ([PI-Indic-Align](https://arxiv.org/abs/2601.10205)) **[A]**. On real KCC data, Param 2 beats keyword search on cross-script matching (Indian-script questions matched only against English-script records: 21.0% vs 15.2%) **[L]**, and our per-script table below shows exactly where it is still weak (Tamil, Bengali, Gurmukhi answers): a concrete, reproducible test bed for the next Param 2 release.
+- **What we have not shown yet:** no advisor has used it on live calls, and relevance is graded by labels, not yet by agronomists. Those are the next steps (see Limits).
+
 ## Who it is for
 
 A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farmer describes a problem in Gujarati, Punjabi, Tamil or Hinglish. The advisor types it as heard and, in about a second, sees how colleagues across India have answered the same problem before. That includes answers logged in another state's script, which keyword search cannot match.
@@ -74,18 +85,23 @@ A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farme
 1. **Search across scripts:** 67,474 KCC records from 34 states and 342 crops, answered in English, Hindi, Marathi, Tamil, Gujarati, Telugu, Punjabi and Bengali.
 2. **Trust signals on every answer:**
    - the raw similarity, labelled "close match" at or above 0.84 (on calibration questions, the top result there had the right crop and query type at least 45% of the time) and "related: check it fits" below that. Matches across scripts score lower, so most cross-script results carry the second label: the advisor checks that the record fits the exact problem. Similarity measures meaning, not correctness;
-   - **"Show answers written in my script first"** (on by default): among the 15 closest past answers, those written in the question's script are shown first, then the rest, each group still in order of meaning. The evaluation numbers are for the plain meaning order;
+   - **"Show answers written in my script first"** (on by default): for a question in an Indian script, answers written in that script come first among the 15 closest, then the rest, each group still in order of meaning. Questions in Latin script keep the plain order. Every ordering rule is measured both ways in `evaluation/results/shown.json` (written by `evaluation/export_outputs.py`);
+   - **crop check:** when the first card names a different crop from most of the close past calls (the "Likely crop" vote), the closest answer about the voted crop moves to the top and the rest keep their order. Chosen on calibration data only (real-question calibration part: first card 47.5% → 50.8%; held-out answers dev split: 30.7% → 32.9%), then measured on test (see "What the app actually shows"). If no close answer names the voted crop, a warning asks the advisor to confirm the crop;
+   - **live or personal requests** ("will it rain in the next two hours", "has my PM-Kisan payment been credited") get a notice that past answers cannot check live weather, prices or a farmer's own account, and a pointer to the live source;
+   - **answers naming a pesticide banned in India are moved below the others** (never hidden), so the first card read out on a call is not a banned recommendation.;
    - a note when the answer is five or more years old;
-   - a pesticide note with the **official status** from the Plant Protection Directorate's list of banned and restricted pesticides ([PPQS, updated 31 Mar 2024](https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf)): "banned in India, do not advise it" (e.g. dichlorvos/DDVP, triazophos, phorate, carbaryl, methomyl, alachlor), "restricted use" (monocrotophos, carbofuran, aluminium phosphide), or "confirm registration" for others (paraquat, glyphosate). Names and brands (Nuvan, Thimet, Nuvacron) are matched in English and in Indian-script spellings taken from the records (`src/krishi_khoj/safety.py`). 1,462 of the 67,474 records are flagged, 626 of them for a banned pesticide. The same age and pesticide notes appear on every record shown, including the same-script record under a result;
+   - a pesticide note with the **official status** from the Plant Protection Directorate's list of banned and restricted pesticides ([PPQS, updated 31 Mar 2024](https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf)): "banned in India, do not advise it" (e.g. dichlorvos/DDVP, triazophos, phorate, carbaryl, methomyl, alachlor), "restricted use" (monocrotophos, carbofuran, aluminium phosphide), or "confirm registration" for others (paraquat, glyphosate). Names and brands (Nuvan, Thimet, Nuvacron, Hostathion, Folidol, Dursban) are matched in English and in Indian-script spellings taken from the records (`src/krishi_khoj/safety.py`). 2,424 of the 67,474 records are flagged (chlorpyrifos, restricted on ber, citrus and tobacco, is the most common), 698 of them for a banned pesticide. The same age and pesticide notes appear on every record shown, including the same-script record under a result;
    - a note when the original answer is brief.
-3. **"No reliable past answer"** in either of two cases:
+3. **Records never shown or counted** (`hidden_at_load` in `src/krishi_khoj/data.py`, applied the same way in the app and the evaluation): 697 records whose text was destroyed by an encoding error in the source ("??? ??" in place of Hindi or Gujarati letters), records with personal details (e.g. Kannada PM-Kisan applicant names), and answers that are only a hidden phone number.
+4. **The "no reliable answer" support check counts distinct answers, not copies:** KCC logs the same answer many times (28.3% of records repeat another record's exact answer), so six copies of one answer count as one. Letters, digits and Indian vowel signs are kept when comparing (कल and काल stay different); near-identical templates that differ only in a reference number still count separately, a known gap.
+5. **"No reliable past answer"** in either of two cases:
    - the best match is below a similarity cut-off;
-   - fewer than 6 records clear that cut-off. A real farming question has many close past records; an off-topic question that resembles one or two has few.
+   - fewer than 6 distinct answers clear that cut-off. A real farming question has many close past records; an off-topic question that resembles one or two has few.
 
    Both settings are chosen on calibration questions only.
-4. **Route to:** a vote of the closest past calls suggests the query type and the likely crop. Only records that clear the cut-off vote, at least 3 of them; otherwise no route is suggested. It stays inside the state and crop filters.
-5. **Read it in your script:** when an answer is in a script the reader may not know, the app shows the closest record in the question's own script, but only one with the same crop and query type and a similarity of at least 0.90. It is a separate real record, not a translation.
-6. **What farmers ask:** a map of 40 topics in the archive, each named by the real record at its centre.
+6. **Route to:** a vote of the closest past calls suggests the query type and the likely crop. Only records that clear the cut-off vote, at least 3 of them; otherwise no route is suggested. It stays inside the state and crop filters.
+7. **Read it in your script:** when an answer is in a script the reader may not know, the app shows the closest record in the question's own script, but only one with the same crop and query type and a similarity of at least 0.90. It is a separate real record, not a translation.
+8. **What farmers ask:** a map of 40 topics in the archive, each named by the real record at its centre.
 
 It **never writes new text.** Everything shown is a real KCC record. Phone numbers, email addresses and personal scheme-status records are removed or masked; public toll-free helplines (1800…) are kept.
 
@@ -154,7 +170,7 @@ question ──▶ Param 2 (query + instruction field) ──▶ dot product wit
 
 | | at least one match in top 5 | share of top 5 that match | MRR@10 |
 |---|---|---|---|
-| **Krishi Khoj (Param 2)** | **71.2%** (63.3–78.4) | **44.6%** (38.1–51.1) | **0.571** |
+| **Krishi Khoj (Param 2)** | **71.2%** (63.3–78.4) | **44.3%** (38.0–51.1) | **0.572** |
 | Keyword search (character n-gram TF-IDF) | 52.5% | 32.8% | 0.427 |
 | Keyword search (BM25) | 47.5% | 27.1% | 0.360 |
 
@@ -195,7 +211,10 @@ At least one match in the top 5: 70.0% against 66.3%, a difference that is not s
 ## Limits and known failures (read before trusting it)
 
 - **Who wrote the questions:** all 139 real questions are KCC call summaries in Latin script. The 80 native-script questions were written by us, not by farmers. Fresh questions from advisors and farmers are the next test.
-- **"No reliable answer" counts records, not independent sources:** several near-identical KCC records can together pass the support check.
+- **"No reliable answer" counts distinct answers, not independent sources:** near-identical templates (same text, different reference number) can still together pass the support check.
+- **Corrections and negation:** "it is not white rust, it is aphid" can still return white-rust records, because the embedding sees both pest names. Ask the farmer's problem in positive form.
+- **The archive is old:** almost all records are from 2023 or earlier (7 from 2024 in our slice). The app marks answers five or more years old; doses and scheme rules must be checked against current guidance.
+- **Local applicability:** many answers come from another state. The card shows the state; set the State filter when local practice matters.
 - **No agronomist grading or advisor study yet.** "Match" is the crop + query-type proxy. Time saved and workflow fit are hypotheses, not results. A blind grading kit is ready in `evaluation/make_blind_set.py` and `evaluation/score_blind.py`.
 - **Similar is not identical.** A close match can describe a different cause, and local conditions (state, season, variety, soil) change the right advice. The advisor must judge whether it applies. Old answers can be out of date, which is why the age and pesticide notes exist.
 - **Weak spots we found:**

@@ -33,7 +33,8 @@ _PERSONAL = re.compile(
     r"mobile number|home address|\bFTO\b|instal+ment|call after some|payment success|"
     r"किसान का नाम|पिता का नाम|लाभार्थी की स्थिति|आवेदन की स्थिति|घर का पता|मोबाइल नंबर\s*:|\*{4,}\d|"
     r"किस्त|किश्त|पंजीकरण.{0,40}लंबित|आपके खाते|आपका आवेदन|\bOTP\b|X{4,}\d|"
-    r"आप ?का पंजीकरण|आपके आवेदन|आपकी .{0,60}राशि|राशि .{0,40}प्राप्त हो जाएगी", re.IGNORECASE)
+    r"आप ?का पंजीकरण|आपके आवेदन|आपकी .{0,60}राशि|राशि .{0,40}प्राप्त हो जाएगी|"
+    r"ಅರ್ಜಿದಾರ|ಫಲಾನುಭವಿಯ ಹೆಸರು|ನೋಂದಣಿ ಸಂಖ್ಯೆ|ਕਿਸਾਨ ਦਾ ਨਾਮ|ખેડૂતનું નામ|அர்ஜிதாரர்|விண்ணப்பதாரர்", re.IGNORECASE)
 _WEATHER = re.compile(
     r"cloudy|chance of rain|rainfall|temperature|humidity|wind speed|possibility of rain|drizzle|"
     r"वर्षा की सम्भावना|वर्षा की संभावना|पूर्वानुमान|"
@@ -85,6 +86,37 @@ _QA_PREFIX = re.compile(r"^[\s\-–—.:,|*]*கேள்வி\s*[:：.\-]?.*?�
 def strip_qa_prefix(ans: str) -> str:
     out = _QA_PREFIX.sub("", ans, count=1)
     return out.strip() if out.strip() else ans
+
+
+_LIVE = re.compile(
+    r"next \d+ hours?|right now|today'?s? (weather|rain|price|rate)|current (price|rate|weather|status)|"
+    r"(will|is) it (going to )?rain|mandi (price|rate|bhav) today|aaj ka (mausam|bhav|rate)|abhi barish|"
+    r"\bmy (pm[- ]?kisan|payment|instal+ment|claim|application|account|aadhaa?r|loan|kcc|kisan credit card)|"
+    r"(been|be|is|was) credited|status of my|check my|when will (my|the) .{0,30}(paid|credited|come)|"
+    r"mera (paisa|bhugtan|aavedan|claim|khata)|meri (kist|kisht|kisth)|"
+    r"मेरी किस्त|मेरा पैसा|मेरा आवेदन|मेरा क्लेम|आधार लिंक|भुगतान कब|आज का मौसम|आज का भाव|अभी बारिश", re.IGNORECASE)
+
+
+def live_request(text: str) -> bool:
+    """The question asks for live or personal information (today's weather or price, the
+    farmer's own payment, claim or application) that past KCC answers cannot verify."""
+    return bool(_LIVE.search(text))
+
+
+def hidden_at_load(ans: str) -> bool:
+    """Records never shown or counted: personal data, a garbled text encoding ('????' in
+    place of Hindi or Gujarati letters) or an answer that is only a hidden phone or email."""
+    if _PERSONAL.search(ans):
+        return True
+    if ans.count("?") > 0.3 * max(len(ans), 1):
+        return True
+    rest = ans.replace("[phone hidden]", "").replace("[email hidden]", "")
+    return ("hidden]" in ans) and len(re.sub(r"\W", "", rest)) < 15
+
+
+def usable_mask(answers) -> "np.ndarray":
+    import numpy as np
+    return np.array([not hidden_at_load(str(a)) for a in answers], dtype=bool)
 
 
 def is_contact_heavy(ans: str) -> bool:

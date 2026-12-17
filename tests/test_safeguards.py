@@ -98,3 +98,24 @@ def test_api_wait_respects_overall_deadline(monkeypatch):
     except Exception:
         pass
     assert time.monotonic() - t0 < 2.0
+
+
+def test_hidden_records_and_distinct_support():
+    import numpy as np
+    from krishi_khoj.data import hidden_at_load
+    from krishi_khoj.rank import answer_groups, support_counts
+    assert hidden_at_load("?? ??? ?? ??? ??? ??????? ???????? ?? ???")
+    assert hidden_at_load("ಅರ್ಜಿದಾರರ ಹೆಸರು Renuka")
+    assert hidden_at_load("Contact [phone hidden]")
+    assert not hidden_at_load("Spray Imidacloprid 17.8 SL @ 0.3 ml per litre of water")
+    g = answer_groups(["Spray X @ 1 ml.", "spray x @ 1 ml", "Spray Y"])
+    assert g[0] == g[1] != g[2]
+    s = np.array([[0.9, 0.9, 0.9]])
+    assert support_counts(s, 0.8, g)[0] == 2  # three records, two distinct answers
+
+
+def test_more_spellings_flagged():
+    from krishi_khoj.safety import pesticides_to_check, status
+    assert "triazophos" in pesticides_to_check("Hostathion 2 ml per litre")
+    assert "methyl parathion" in pesticides_to_check("Folidol dust")
+    assert status("chlorpyrifos").startswith("restricted")

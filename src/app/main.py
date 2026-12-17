@@ -38,6 +38,7 @@ from datetime import date as _date
 # Molecules a reviewer asked us to flag for checking. We do not assert their legal status:
 # the notice only asks the advisor to confirm current registration before repeating advice.
 from krishi_khoj.safety import pesticides_to_check, status as pest_status  # noqa: E402
+from krishi_khoj.data import live_request  # noqa: E402
 
 
 def _esc(text) -> str:
@@ -145,16 +146,12 @@ with tab_search:
     if st.session_state.get("mlt_q") != query:
         st.session_state.pop("mlt", None)  # a new question clears the old "More like this"
     own_first = st.checkbox("Show answers written in my script first", value=True,
-                            help="Among the closest past answers, put those written in the question's script on top. "
-                                 "Ranking by meaning is unchanged within each group; the similarity stays on every card.")
+                            help="For a question in an Indian script: among the 15 closest past answers, those "
+                                 "written in the same script come first. Each group stays in order of meaning. "
+                                 "Answers naming a pesticide banned in India are always moved below the others.")
     if query:
         try:
-            ans = eng.ask(query, 15 if own_first else 5, filters={"StateName": state, "Crop": crop})
-            hits = ans.result.hits
-            if own_first:
-                hits = [h for h in hits if h.row["ans_script"] == ans.query_script] + \
-                       [h for h in hits if h.row["ans_script"] != ans.query_script]
-            ans.result.hits = hits[:5]
+            ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop}, prefer_script=own_first)
         except embed.OfflineMiss:
             st.warning("A new question needs Param 2 Embedding. Run it on this computer (no GPU needed): "
                        "`uv sync --extra local`, then start the app with PARAM_BACKEND=local (see README). "
@@ -179,6 +176,15 @@ with tab_search:
                     col.markdown(f"<small>{label}</small><br><b style='font-size:1.25rem'>{rt[fld][0]}</b><br>"
                                  f"<small>{rt[fld][1]:.0%} of the vote of the {ans.routing.get('_votes', '')} closest past calls (a suggestion, not a diagnosis)</small>",
                                  unsafe_allow_html=True)
+        if live_request(query):
+            st.warning("This asks for live or personal information (today's weather or price, or the farmer's own "
+                       "payment, claim or application). Past KCC answers cannot check that: at most they explain the "
+                       "general procedure. Send the farmer to the live source (IMD weather, the mandi, the PM-Kisan "
+                       "portal, the bank or the insurer).")
+        if rt and "Crop" in rt and ans.result.hits and ans.result.hits[0].row["Crop"] != rt["Crop"][0]:
+            st.warning(f"Check the crop: the first card is about **{ans.result.hits[0].row['Crop']}**, but most close "
+                       f"past calls are about **{rt['Crop'][0]}**. Confirm the crop with the farmer and set the Crop "
+                       "filter above to search within it.")
         if ans.result.abstained:
             cut = eng.settings.get("abstain_below") or 0
             why = (f"Best match score {ans.result.top_score:.2f} is below the threshold measured on held-out data."

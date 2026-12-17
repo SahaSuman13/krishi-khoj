@@ -26,17 +26,21 @@ from evaluation.ablations import csls, hub_scores, prf
 from krishi_khoj.insight import label_boost, route
 from krishi_khoj.rank import script_means
 from krishi_khoj.store import load_vectors, save_vectors
+from krishi_khoj.data import usable_mask
+from krishi_khoj.rank import answer_groups, support_counts
 
 IDX = Path("data/index")
 REPORTS = Path("evaluation/results")
 K = 5
 RNG = np.random.default_rng(17)
+GROUPS = None  # distinct-answer ids, set in main()
 
 
 def load():
     vecs = load_vectors(IDX).astype(np.float32)
     vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
     recs = pd.read_parquet(IDX / "records.parquet")
+    vecs[~usable_mask(recs["KccAns"])] = 0.0  # same rule as the app: never shown or counted
     q = pd.read_parquet(IDX / "eval_queries.parquet")
     qv = embed.embed_texts(q["KccAns"].tolist(), "query")
     return vecs, recs, q, qv
@@ -78,6 +82,8 @@ def centred(v: np.ndarray, scripts, means) -> np.ndarray:
 
 def main() -> None:
     vecs, recs, q, qv = load()
+    global GROUPS
+    GROUPS = answer_groups(recs["KccAns"])
     rel = relevance(recs, q)
     test = (q["split"] == "test").to_numpy()
     dev = ~test
@@ -233,7 +239,7 @@ def main() -> None:
             # Support: how many records clear the cut-off. Set on the same dev part only:
             # the 2nd percentile among dev questions that clear it (keeps ~98% of them).
             dev_s = qv_[: int(0.3 * len(qtop))] @ vecs.T
-            cnt = (dev_s >= threshold).sum(axis=1)[dev_s.max(axis=1) >= threshold]
+            cnt = support_counts(dev_s, threshold, GROUPS)[dev_s.max(axis=1) >= threshold]
             min_support = int(max(2, np.floor(np.quantile(cnt, 0.02))))
         except embed.OfflineMiss:
             pass
@@ -269,7 +275,7 @@ def main() -> None:
                                        "tfidf": float(mt["label_match@5"][ix].mean())}
                                    for l, ix in nq.groupby("lang").indices.items()}
             sp = sn["Param 2"]
-            native["_answered"] = float(((sp.max(axis=1) >= threshold) & ((sp >= threshold).sum(axis=1) >= min_support)).mean())
+            native["_answered"] = float(((sp.max(axis=1) >= threshold) & (support_counts(sp, threshold, GROUPS) >= min_support)).mean())
             native["_n"] = len(nq)
 
     # Product path on the locked real-question test part: is an answer shown, and how often is
@@ -278,7 +284,7 @@ def main() -> None:
     if questions:
         sc = sq[main_name_q]
         top_q = sc.max(axis=1)
-        ok_q = (top_q >= threshold) & ((sc >= threshold).sum(axis=1) >= min_support)
+        ok_q = (top_q >= threshold) & (support_counts(sc, threshold, GROUPS) >= min_support)
         product["answered"] = float(ok_q.mean())
         top1_ok = relq[np.arange(len(qq)), sc.argmax(axis=1)]
         product["top1_labels_match_when_answered"] = float(top1_ok[ok_q].mean())
@@ -315,7 +321,7 @@ def main() -> None:
                 in_dom = es[extra["set"] != "no_answer"].max(axis=1)
                 from scipy.stats import beta
                 def refused(m):
-                    return (m.max(axis=1) < threshold) | ((m >= threshold).sum(axis=1) < min_support)
+                    return (m.max(axis=1) < threshold) | (support_counts(m, threshold, GROUPS) < min_support)
                 n_ab = int(refused(es[ix]).sum())
                 lo = float(beta.ppf(0.025, n_ab, len(ix) - n_ab + 1)) if n_ab else 0.0
                 hi = float(beta.ppf(0.975, n_ab + 1, len(ix) - n_ab)) if n_ab < len(ix) else 1.0

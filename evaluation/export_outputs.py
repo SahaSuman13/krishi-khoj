@@ -33,13 +33,17 @@ OUT.mkdir(parents=True, exist_ok=True)
 eng = Engine()
 
 
-def run(rows):
+def run(rows, **opts):
     out = []
     for r in rows:
-        a = eng.ask(r["query"])
+        a = eng.ask(r["query"], **opts)
         row = {"set": r.get("set", ""), "query": r["query"], "expected_crop": r.get("crop", ""),
                "expected_query_type": r.get("query_type", ""),
                "answer_shown": not a.result.abstained, "top_score": round(a.result.top_score, 4)}
+        hits5 = a.result.hits[:5]
+        if row["expected_crop"] or row["expected_query_type"]:
+            row["match_in_5"] = [((not row["expected_query_type"] or h.row["QueryType"] == row["expected_query_type"]) and
+                                  (not row["expected_crop"] or h.row["Crop"] == row["expected_crop"])) for h in hits5]
         for i, h in enumerate(a.result.hits[:3], 1):
             m = h.row
             ok = (not row["expected_query_type"] or m["QueryType"] == row["expected_query_type"]) and \
@@ -58,20 +62,51 @@ qq = pd.read_parquet(ROOT / "data" / "index" / "eval_questions.parquet")
 qq = qq.iloc[int(0.3 * len(qq)):]
 real = run([{"set": "real", "query": t, "crop": c, "query_type": y}
             for t, c, y in zip(qq["QueryText"], qq["Crop"], qq["QueryType"])])
-real.to_csv(OUT / "real_questions.csv", index=False, encoding="utf-8-sig")
+real.drop(columns=["match_in_5"]).to_csv(OUT / "real_questions.csv", index=False, encoding="utf-8-sig")
 extra = pd.read_csv(Path(__file__).with_name("extra_queries.csv"), keep_default_na=False)
 stress = run(extra.to_dict("records"))
-stress.to_csv(OUT / "stress.csv", index=False, encoding="utf-8-sig")
+stress.drop(columns=["match_in_5"], errors="ignore").to_csv(OUT / "stress.csv", index=False, encoding="utf-8-sig")
 ex = run([{"set": label, "query": q} for label, q in PRESETS])
 ex.to_csv(OUT / "examples.csv", index=False, encoding="utf-8-sig")
 sq = pd.read_parquet(ROOT / "data" / "index" / "eval_queries.parquet")
 sq = sq[sq["split"] == "test"]
 scr = run([{"set": s, "query": t, "crop": c, "query_type": y}
            for s, t, c, y in zip(sq["ans_script"], sq["KccAns"], sq["Crop"], sq["QueryType"])])
-scr.to_csv(OUT / "script_queries.csv", index=False, encoding="utf-8-sig")
+scr.drop(columns=["match_in_5"]).to_csv(OUT / "script_queries.csv", index=False, encoding="utf-8-sig")
 
 shown = real[real["answer_shown"]]
 print(f"real: {len(real)} questions, answer shown for {len(shown)}; "
       f"top result has matching labels for {shown['r1_labels_match'].astype(bool).mean():.1%} of those")
 na = stress[stress["set"] == "no_answer"]
 print(f"off-topic: {len(na)}, refused {(~na['answer_shown']).mean():.1%}")
+
+# Native-script questions (written by us; labels committed before any run).
+nq = pd.read_csv(Path(__file__).with_name("native_questions.csv"), keep_default_na=False)
+nat_rows = [{"set": l, "query": t, "crop": c, "query_type": y}
+            for l, t, c, y in zip(nq["lang"], nq["query"], nq["crop"], nq["query_type"])]
+native = run(nat_rows)
+native.drop(columns=["match_in_5"]).to_csv(OUT / "native_questions.csv", index=False, encoding="utf-8-sig")
+
+# What the app shows, measured in both orders: the default (same script first for questions in
+# an Indian script; banned-pesticide answers moved down) and the plain order of meaning.
+import json  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+
+def shown(df):
+    m = [list(x) + [False] * (5 - len(x)) for x in df["match_in_5"]]
+    m = np.array(m, dtype=bool)
+    return {"n": len(df), "answered": float(df["answer_shown"].mean()), "first_card": float(m[:, 0].mean()),
+            "any_of_3": float(m[:, :3].any(axis=1).mean()), "any_of_5": float(m.any(axis=1).mean())}
+
+
+res = {}
+for name, rows, df in (("real_questions", None, real), ("native_questions", nat_rows, native)):
+    if rows is None:
+        rows = [{"set": "real", "query": t, "crop": c, "query_type": y}
+                for t, c, y in zip(qq["QueryText"], qq["Crop"], qq["QueryType"])]
+    res[name] = {"app_default": shown(df),
+                 "plain_order": shown(run(rows, prefer_script=False, demote_banned=False, prefer_route_crop=False))}
+(ROOT / "evaluation" / "results" / "shown.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+print(json.dumps(res, indent=1))

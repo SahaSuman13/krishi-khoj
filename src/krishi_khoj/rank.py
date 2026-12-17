@@ -37,6 +37,7 @@ class Index:
     vectors: np.ndarray            # (n, d) float32, L2-normalised
     records: pd.DataFrame          # one row per vector, same order
     script_means: dict[str, np.ndarray]
+    groups: np.ndarray | None = None  # one id per distinct answer text (see answer_groups)
     _centred_docs: np.ndarray | None = None
 
     @property
@@ -62,6 +63,23 @@ def script_means(vectors: np.ndarray, scripts: list[str], min_count: int = 50) -
         if mask.sum() >= min_count:
             means[s] = vectors[mask].mean(axis=0)
     return means
+
+
+def answer_groups(answers) -> np.ndarray:
+    """One id per distinct answer text (lower case, letters and digits only). KCC often logs
+    the same answer many times; the support check counts distinct answers, not copies."""
+    import unicodedata
+    # Keep letters, digits AND combining marks (Indian vowel signs: कल and काल differ).
+    canon = ["".join(c for c in str(a).lower() if unicodedata.category(c)[0] in "LMN") for a in answers]
+    return pd.factorize(pd.Series(canon))[0]
+
+
+def support_counts(scores: np.ndarray, cut: float, groups: np.ndarray | None) -> np.ndarray:
+    """Per row of `scores`: how many distinct answers score at or above `cut`."""
+    m = np.atleast_2d(scores) >= cut
+    if groups is None:
+        return m.sum(axis=1)
+    return np.array([len(np.unique(groups[row])) for row in m])
 
 
 TEXT_DUP = 0.8  # share of the shorter answer's 5-character pieces found in the other
@@ -100,7 +118,7 @@ def search(
     # off-topic one that happens to resemble a single record has very few. Counted over the
     # whole archive (before filters), so a narrow state or crop filter does not trigger it.
     if abstain_below is not None and min_support > 1:
-        support = int((scores >= abstain_below).sum())
+        support = int(support_counts(scores, abstain_below, index.groups)[0])
         if support < min_support:
             return SearchResult([], True, float(scores.max()))
     if allowed is not None:
