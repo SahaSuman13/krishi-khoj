@@ -46,9 +46,13 @@ def _esc(text) -> str:
 
 
 def match_label(score: float) -> str:
-    # One band only: the score is closeness in meaning, not a calibrated correctness level.
+    # Two bands from the calibration questions: at or above "high_match" the top result had the
+    # right crop and query type at least 45% of the time; below it, treat results as related only.
+    high = eng.settings.get("high_match")
     cut = eng.settings.get("abstain_below")
-    return "Close in meaning" if cut is None or score >= cut else "Weak"
+    if high is not None and score >= high:
+        return "Close match"
+    return "Related: check it fits" if cut is None or score >= cut else "Weak"
 
 def pesticide_notes(text: str) -> list[str]:
     """One note per status, from the official PPQS list (31.03.2024); see krishi_khoj.safety."""

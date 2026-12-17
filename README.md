@@ -73,7 +73,7 @@ A **Kisan Call Centre advisor or KVK extension worker** taking a call. The farme
 
 1. **Search across scripts:** 67,474 KCC records from 34 states and 342 crops, answered in English, Hindi, Marathi, Tamil, Gujarati, Telugu, Punjabi and Bengali.
 2. **Trust signals on every answer:**
-   - the raw similarity, labelled "close in meaning". It measures meaning, not correctness;
+   - the raw similarity, labelled "close match" at or above 0.84 (on calibration questions, the top result there had the right crop and query type at least 45% of the time) and "related: check it fits" below that. Matches across scripts score lower, so most cross-script results carry the second label: the advisor checks that the record fits the exact problem. Similarity measures meaning, not correctness;
    - a note when the answer is five or more years old;
    - a pesticide note with the **official status** from the Plant Protection Directorate's list of banned and restricted pesticides ([PPQS, updated 31 Mar 2024](https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf)): "banned in India, do not advise it" (e.g. dichlorvos/DDVP, triazophos, phorate, carbaryl, methomyl, alachlor), "restricted use" (monocrotophos, carbofuran, aluminium phosphide), or "confirm registration" for others (paraquat, glyphosate). Names and brands (Nuvan, Thimet, Nuvacron) are matched in English and in Indian-script spellings taken from the records (`src/krishi_khoj/safety.py`). 1,462 of the 67,474 records are flagged, 626 of them for a banned pesticide. The same age and pesticide notes appear on every record shown, including the same-script record under a result;
    - a note when the original answer is brief.
