@@ -15,7 +15,7 @@ import re
 # because Indian-script words often carry attached case endings).
 MOLECULES = {
     "chlorpyrifos": r"chlorpyri?ph?os|chlorpyrifos|chloropyriphos|chlorophyriphos|dursban|"
-                    r"क्लोरपाय|क्लोरोपाय|ક્લોરપાય|ਕਲੋਰਪਾਈ|குளோர்பைரி|క్లోరిపైరి|క్లోర్పైరి|ক্লোরপাইরি",
+                    r"क्लोरपाय|क्लोरोपाय|ક્લોરપાય|ક્લોરોપાય|ક્લોરોપાઈ|ਕਲੋਰਪਾਈ|குளோர்பைரி|క్లోరిపైరి|క్లోర్పైరి|ক্লোরপাইরি",
     "methomyl": r"methomyl|lannate|मेथोमिल|मिथोमिल|મેથોમાઈલ|మిథోమిల్",
     "alachlor": r"alachlor|\blasso\b|एलाक्लोर|ऐलाक्लोर|अलाक्लोर",
     "diazinon": r"diazinon|डायजिनॉन|डाइजिनॉन",
