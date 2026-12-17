@@ -16,6 +16,11 @@ import re
 MOLECULES = {
     "chlorpyrifos": r"chlorpyri?ph?os|chlorpyrifos|chloropyriphos|chlorophyriphos|dursban|"
                     r"क्लोरपाय|क्लोरोपाय|ક્લોરપાય|ક્લોરોપાય|ક્લોરોપાઈ|ਕਲੋਰਪਾਈ|குளோர்பைரி|క్లోరిపైరి|క్లోర్పైరి|ক্লোরপাইরি",
+    "methoxy ethyl mercury chloride (MEMC)": r"methoxy ?ethyl ?mercury|\bmemc\b|emisan|एमिसान|इमिसान",
+    "trifluralin": r"trifluralin|treflan|ट्राइफ्लुरालिन",
+    "trichlorfon": r"trichlorfon|dipterex",
+    "linuron": r"linuron|afalon",
+    "BHC": r"\bBHC\b|benzene hexachloride|\bHCH\b|बीएचसी|बी\.एच\.सी",
     "methomyl": r"methomyl|lannate|मेथोमिल|मिथोमिल|મેથોમાઈલ|మిథోమిల్",
     "alachlor": r"alachlor|\blasso\b|एलाक्लोर|ऐलाक्लोर|अलाक्लोर",
     "diazinon": r"diazinon|डायजिनॉन|डाइजिनॉन",
@@ -43,11 +48,12 @@ _PATTERNS = {name: re.compile(p, re.IGNORECASE) for name, p in MOLECULES.items()
 
 
 _BANNED = {"alachlor", "benomyl", "carbaryl", "diazinon", "dichlorvos (DDVP)", "dicofol", "dinocap",
-           "endosulfan", "fenarimol", "fenthion", "methomyl", "methyl parathion", "phorate",
+           "endosulfan", "fenarimol", "methoxy ethyl mercury chloride (MEMC)", "trichlorfon", "linuron", "BHC", "fenthion", "methomyl", "methyl parathion", "phorate",
            "phosphamidon", "thiometon", "triazophos", "tridemorph"}
 _RESTRICTED = {"aluminium phosphide": "use only by approved operators, except small tablets",
                "carbofuran": "only the 3% encapsulated granule (CG) remains",
                "chlorpyrifos": "not allowed on ber, citrus or tobacco",
+               "trifluralin": "allowed on wheat only",
                "monocrotophos": "banned on vegetables; 36% SL being discontinued"}
 
 

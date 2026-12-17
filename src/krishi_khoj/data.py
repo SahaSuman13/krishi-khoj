@@ -94,6 +94,8 @@ _LIVE = re.compile(
     r"\bmy (pm[- ]?kisan|payment|instal+ment|claim|application|account|aadhaa?r|loan|kcc|kisan credit card)|"
     r"(been|be|is|was) credited|status of my|check my|when will (my|the) .{0,30}(paid|credited|come)|"
     r"mera (paisa|bhugtan|aavedan|claim|khata)|meri (kist|kisht|kisth)|"
+    r"claim status|pmfby.{0,20}(status|claim)|(status|claim).{0,20}pmfby|"
+    r"\baaj\b.{0,30}\b(bhav|bhaav|rate|mausam|barish)|mandi.{0,20}\b(bhav|bhaav)\b|"
     r"मेरी किस्त|मेरा पैसा|मेरा आवेदन|मेरा क्लेम|आधार लिंक|भुगतान कब|आज का मौसम|आज का भाव|अभी बारिश", re.IGNORECASE)
 
 
