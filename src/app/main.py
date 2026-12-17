@@ -144,9 +144,17 @@ with tab_search:
     crop = f2.selectbox("Crop", [""] + recs["Crop"].value_counts().head(150).index.tolist())
     if st.session_state.get("mlt_q") != query:
         st.session_state.pop("mlt", None)  # a new question clears the old "More like this"
+    own_first = st.checkbox("Show answers written in my script first", value=True,
+                            help="Among the closest past answers, put those written in the question's script on top. "
+                                 "Ranking by meaning is unchanged within each group; the similarity stays on every card.")
     if query:
         try:
-            ans = eng.ask(query, 5, filters={"StateName": state, "Crop": crop})
+            ans = eng.ask(query, 15 if own_first else 5, filters={"StateName": state, "Crop": crop})
+            hits = ans.result.hits
+            if own_first:
+                hits = [h for h in hits if h.row["ans_script"] == ans.query_script] + \
+                       [h for h in hits if h.row["ans_script"] != ans.query_script]
+            ans.result.hits = hits[:5]
         except embed.OfflineMiss:
             st.warning("A new question needs Param 2 Embedding. Run it on this computer (no GPU needed): "
                        "`uv sync --extra local`, then start the app with PARAM_BACKEND=local (see README). "
