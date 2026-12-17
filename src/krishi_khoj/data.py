@@ -115,6 +115,8 @@ def drop_excluded(text: str) -> str:
     out = text
     for p in _CORRECTION:
         out = p.sub(" ", out, count=1)
+    if out == text:
+        return text
     return " ".join(out.split()).strip(" ,;:") or text
 
 
