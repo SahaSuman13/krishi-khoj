@@ -10,15 +10,16 @@ import numpy as np
 import pandas as pd
 
 from krishi_khoj.data import is_useful_answer, mask_contacts
+from krishi_khoj.store import load_vectors, save_vectors
 
 IDX = Path("data/index")
 recs = pd.read_parquet(IDX / "records.parquet")
-vecs = np.load(IDX / "vectors.npy")
+vecs = load_vectors(IDX)
 keep = recs["KccAns"].map(is_useful_answer).to_numpy()
 recs = recs[keep].reset_index(drop=True)
 for col in ("KccAns", "QueryText", "doc"):
     recs[col] = recs[col].map(mask_contacts)
-np.save(IDX / "vectors.npy", vecs[keep])
+save_vectors(IDX, vecs[keep])
 recs.to_parquet(IDX / "records.parquet")
 q = pd.read_parquet(IDX / "eval_queries.parquet")
 # Drop evaluation answers that also appear word for word in the index (leakage).

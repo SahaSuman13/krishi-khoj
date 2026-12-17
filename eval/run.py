@@ -25,6 +25,7 @@ from krishi_khoj.data import SCRIPT_NAMES
 from eval.ablations import csls, hub_scores, prf
 from krishi_khoj.insight import label_boost, route
 from krishi_khoj.rank import script_means
+from krishi_khoj.store import load_vectors, save_vectors
 
 IDX = Path("data/index")
 REPORTS = Path("reports")
@@ -33,7 +34,7 @@ RNG = np.random.default_rng(17)
 
 
 def load():
-    vecs = np.load(IDX / "vectors.npy").astype(np.float32)
+    vecs = load_vectors(IDX).astype(np.float32)
     vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
     recs = pd.read_parquet(IDX / "records.parquet")
     q = pd.read_parquet(IDX / "eval_queries.parquet")

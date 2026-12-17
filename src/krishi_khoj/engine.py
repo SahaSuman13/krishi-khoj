@@ -14,6 +14,7 @@ from krishi_khoj import embed
 from krishi_khoj.data import script_of
 from krishi_khoj.insight import route
 from krishi_khoj.rank import Index, SearchResult, script_means, search
+from krishi_khoj.store import load_vectors
 
 INDEX_DIR = Path("data/index")
 SETTINGS = INDEX_DIR / "settings.json"  # thresholds measured on the dev split
@@ -31,7 +32,7 @@ class Answer:
 
 class Engine:
     def __init__(self, index_dir: Path = INDEX_DIR) -> None:
-        vecs = np.load(index_dir / "vectors.npy").astype(np.float32)
+        vecs = load_vectors(index_dir).astype(np.float32)
         vecs /= np.clip(np.linalg.norm(vecs, axis=1, keepdims=True), 1e-12, None)
         recs = pd.read_parquet(index_dir / "records.parquet")
         self.meta = json.loads((index_dir / "meta.json").read_text(encoding="utf-8"))

@@ -16,6 +16,7 @@ import pandas as pd
 
 from krishi_khoj import embed
 from krishi_khoj.data import doc_text, load_clean
+from krishi_khoj.store import load_vectors, save_vectors
 
 OUT = Path("data/index")
 SEED = 17
@@ -44,7 +45,7 @@ def plan(n_latin: int, n_native: int, eval_per_script: int):
 
 def save(idx: pd.DataFrame, vecs: np.ndarray, evalq: pd.DataFrame, took: float) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
-    np.save(OUT / "vectors.npy", vecs.astype(np.float16))
+    save_vectors(OUT, vecs)
     idx.reset_index(drop=True).to_parquet(OUT / "records.parquet")
     evalq.reset_index(drop=True).to_parquet(OUT / "eval_queries.parquet")
     meta = {

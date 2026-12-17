@@ -2,6 +2,14 @@
 
 **Ask a farming question in any Indian language and get the answers Kisan Call Centre advisors have already given, even when those answers were written in another language or script.**
 
+**Why it is different:** India's Kisan Call Centre archive already holds expert answers to most farmer problems, but each answer is locked in the language and script it was logged in. Krishi Khoj is a search tool for the KCC advisor on the call. The advisor finds what colleagues in other states already answered, in any script, and sees:
+- where and when each answer was given;
+- a warning when it names a pesticide whose registration must be checked;
+- the closest record in their own script;
+- a plain "no reliable past answer" when the archive has nothing close.
+
+There is no chatbot and no generated text. One 1B model, Param 2 Embedding, does all the work.
+
 Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embedding is the only AI model.** *Khoj* means "search": it finds real answers and never writes new ones.
 
 ![Krishi Khoj: a Gujarati question about pink bollworm in cotton returns past KCC answers on pink bollworm written in Punjabi, Hindi and Gujarati, and flags a pesticide to check](docs/screenshot.jpg)

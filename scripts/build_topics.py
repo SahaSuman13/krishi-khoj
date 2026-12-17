@@ -10,12 +10,13 @@ import numpy as np
 import pandas as pd
 
 from krishi_khoj.insight import topics
+from krishi_khoj.store import load_vectors, save_vectors
 
 IDX = Path("data/index")
 
 
 def main(n_topics: int = 40) -> None:
-    vecs = np.load(IDX / "vectors.npy").astype(np.float32)
+    vecs = load_vectors(IDX).astype(np.float32)
     vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
     recs = pd.read_parquet(IDX / "records.parquet")
     assign, medoids = topics(vecs, n_topics)

@@ -94,7 +94,7 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
 eng = engine()
 st.title("🌾 Krishi Khoj")
 st.markdown(
-    "Ask a farming question in any Indian language. Krishi Khoj finds the expert answers "
+    "**For the Kisan Call Centre advisor on a call.** Ask a farming question in any Indian language. Krishi Khoj finds the expert answers "
     "Kisan Call Centre advisors have already given, **even when they were written in another language "
     "or script**. It never writes new text: every answer shown is a real KCC record."
 )
