@@ -14,18 +14,31 @@ Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). **Param 2 Embed
 
 ![Krishi Khoj: a Gujarati question about pink bollworm in cotton returns past KCC answers on pink bollworm written in Punjabi, Hindi and Gujarati, and flags a pesticide to check](docs/screenshot.jpg)
 
-## Try it (no API key needed)
+## Try it
+
+**1. Type any question (runs Param 2 on your computer, no GPU or API key):**
+
+```bash
+uv sync --extra local
+PARAM_BACKEND=local uv run streamlit run app/main.py
+```
+
+On Windows PowerShell: `uv sync --extra local`, then `$env:PARAM_BACKEND="local"; uv run streamlit run app/main.py`.
+
+This loads BharatGen's open Param 2 Embedding weights ([`bharatgenai/Param2-Embedding-1.4B`](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B)). The weights need a free Hugging Face account that has accepted the model's access terms (`hf auth login`); the first download is about 3 GB.
+- **Same model as the event API:** on 32 test texts the local vectors had cosine ≥ 0.9996 with the API's.
+- **Speed on a laptop CPU:** the first question takes about 35 s while the model loads, then about 1.5 s per question.
+
+**2. Examples only (no download):**
 
 ```bash
 uv sync
 OFFLINE=1 uv run streamlit run app/main.py
 ```
 
-On Windows PowerShell, use `$env:OFFLINE=1; uv run streamlit run app/main.py`.
+The 10 example buttons, the index and the full evaluation run from Param 2 vectors stored in `data/index/`. In this mode a newly typed question gets a clear message and is never guessed.
 
-**Click any of the 10 example questions.** They run from the Param 2 vectors stored in `data/index/`, together with the index of 4,709 KCC records and every evaluation question. So the app, the examples and the full evaluation work from a fresh clone.
-
-**Typing a new question** needs a Param 2 Embedding server, because the event API closes at 6 pm on 17 Dec. The app says so plainly instead of guessing. To run BharatGen's open-weight server (the same model; we have not run this path ourselves):
+**3. A Param 2 server instead** (BharatGen's Docker image, from its launch blog; needs a GPU; we have not run this path ourselves):
 
 ```bash
 docker run --gpus all -p 8000:8000 --entrypoint param2-embedding-serve \
@@ -33,8 +46,6 @@ docker run --gpus all -p 8000:8000 --entrypoint param2-embedding-serve \
   --model bharatgenai/Param2-Embedding-1.4B --max-model-len 2048 --trust-remote-code
 PARAM_API_BASE=http://localhost:8000/v1 PARAM_API_KEY=local uv run streamlit run app/main.py
 ```
-
-The server command comes from BharatGen's launch blog and needs one GPU with at least 8 GB free.
 
 ## Who it is for
 
@@ -64,15 +75,17 @@ It **never writes new text.** Everything shown is a real KCC record. Phone numbe
 | `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per indexed record, when the index is built (`scripts/build_index.py`, or `scripts/snapshot_index.py` from cache) | the record's call summary + crop + answer | Param 2 Embedding (`param2-embedding`, 1,024 dimensions) |
 | `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per evaluation or example question, at build time (`scripts/build_index.py`, `scripts/build_question_set.py`, `scripts/export_query_cache.py`, and `eval/run.py` for any question not yet stored) | the question, with `instruction: "Retrieve text based on user query."` | Param 2 Embedding |
 | `src/krishi_khoj/embed.py` → `POST /v1/embeddings` | once per new question typed in the app (none for the examples or in `OFFLINE=1` mode) | the question, with the same `instruction` field | Param 2 Embedding |
+| `src/krishi_khoj/embed.py` → `local_param2.py` (only with `PARAM_BACKEND=local`) | instead of the API, for any of the above | the same text and `instruction`, run through the official weights' own `encode` method | Param 2 Embedding (`bharatgenai/Param2-Embedding-1.4B`, run on this machine) |
 
 That is the complete list. No other model, LLM, re-ranker, translator or language detector runs anywhere.
 - Script detection is a Unicode-range lookup.
 - Ranking is **one pass**: the dot product of the question's vector with every record's vector.
 - Grouping, routing, topics and "read it in your script" are arithmetic on the same stored vectors.
 
-`tests/test_no_other_models.py` fails the build in two cases:
-- any file in `src/`, `app/`, `scripts/` or `eval/` imports a model library;
-- any file other than `embed.py` imports an HTTP client.
+`tests/test_no_other_models.py` fails the build in three cases:
+- any file in `src/`, `app/`, `scripts/` or `eval/` other than `local_param2.py` imports a model library;
+- any file other than `embed.py` imports an HTTP client;
+- `local_param2.py`, the one file allowed to import `torch` and `transformers`, loads any model id other than `bharatgenai/Param2-Embedding-1.4B`.
 
 ## How it works
 
