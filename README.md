@@ -12,7 +12,7 @@ There is no chatbot and no generated text. One model, **Param 2 Embedding**, doe
 
 Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). *Khoj* means "search".
 
-![Krishi Khoj: a Gujarati question about pink bollworm in cotton returns past KCC answers on pink bollworm written in Punjabi, Hindi and Gujarati, and flags a pesticide to check](extra/screenshot.jpg)
+![Krishi Khoj: a Gujarati question about pink bollworm in cotton. The top two answers are Gujarati records from Junagadh and Rajkot, each flagged for dichlorvos (DDVP) and triazophos, which must be checked for current registration. The third is a Punjabi record from Mansa on the same pest. "Route to" suggests Plant Protection, Cotton.](extra/screenshot.jpg)
 
 ## Results at a glance
 
