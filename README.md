@@ -14,6 +14,8 @@ Built for the BharatGen Embeddathon 2026 (Techfest, IIT Bombay). *Khoj* means "s
 
 ![Krishi Khoj: a Telugu question about pink bollworm in cotton (పత్తిలో గులాబీ రంగు పురుగు). The archive has few Telugu answers, so Param 2 finds Gujarati records on the same pest from Bhavnagar and Amreli. Result 1 names chlorpyrifos and carries the official note: restricted use (PPQS list, 31 Mar 2024). "Route to" suggests Plant Protection, Cotton, from the 15 closest past calls.](extra/screenshot.jpg)
 
+**Demo video (2 min 21 s):** [`extra/Krishi_Khoj_demo.mp4`](extra/Krishi_Khoj_demo.mp4), screen-recorded on the local app. The voiceover is AI-generated text-to-speech (Microsoft Edge TTS); it is not part of the product.
+
 ## Results at a glance
 
 **In plain words:** for 7 in 10 real farmer questions, a matching past answer is among the top 5 (keyword search: 5 in 10). For questions typed in 8 Indian languages, the first card shown is right 6 times in 10 (plain meaning order: 5 in 10). Off-topic questions are refused 99 times in 100.
@@ -248,7 +250,7 @@ src/app/             Streamlit app (main.py) and the example questions
 src/scripts/         index building and cleaning
 evaluation/          run.py, test questions (extra_queries.csv), outputs/, results/, experiments.md
 data/index/          records, Param 2 vectors (float16, in parts), cached question vectors
-extra/               screenshot, slides (Krishi_Khoj.pptx)
+extra/               screenshot, slides (Krishi_Khoj.pptx), demo video (Krishi_Khoj_demo.mp4)
 tests/               model-rule guard and safeguard tests (pytest)
 ```
 
