@@ -221,7 +221,7 @@ src/app/             Streamlit app (main.py) and the example questions
 src/scripts/         index building and cleaning
 evaluation/          run.py, test questions (extra_queries.csv), outputs/, results/, experiments.md
 data/index/          records, Param 2 vectors (float16, in parts), cached question vectors
-extra/               screenshot
+extra/               screenshot, slides (Krishi_Khoj.pptx)
 tests/               model-rule guard and safeguard tests (pytest)
 ```
 
