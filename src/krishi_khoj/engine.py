@@ -61,7 +61,19 @@ class Engine:
             abstain_below=self.settings["abstain_below"],
             allowed=allowed,
         )
-        routing = route(self.index.vectors @ q, self.index.records)
+        cut = self.settings["abstain_below"]
+        if cut is not None and not res.abstained:
+            # Every card shown must clear the same cut-off, not only the first one.
+            res.hits = [h for h in res.hits if h.score >= cut]
+        routing = {}
+        if not res.abstained:
+            # Vote only among records the search was allowed to use (same filters).
+            scores = self.index.vectors @ q
+            if allowed is not None:
+                scores = np.where(allowed, scores, -np.inf)
+            k_route = int(min(15, np.isfinite(scores).sum() - 1))
+            if k_route >= 3:
+                routing = route(scores, self.index.records, k=k_route)
         calls = embed.calls_made - before
         return Answer(res, qs, (time.time() - t) * 1000, calls, calls == 0, routing)
 

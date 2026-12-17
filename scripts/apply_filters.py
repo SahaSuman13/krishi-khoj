@@ -26,3 +26,16 @@ indexed = set(recs["KccAns"].str.lower())
 qk = q["KccAns"].map(is_useful_answer) & ~q["KccAns"].map(mask_contacts).str.lower().isin(indexed)
 q[qk].reset_index(drop=True).to_parquet(IDX / "eval_queries.parquet")
 print(f"index: kept {keep.sum()} of {len(keep)}; eval queries: kept {qk.sum()} of {len(qk)}")
+
+# Keep the index metadata in step with what is actually indexed.
+import json  # noqa: E402
+
+meta_path = IDX / "meta.json"
+meta = json.loads(meta_path.read_text(encoding="utf-8"))
+meta["rows_embedded"] = meta.get("rows_embedded", meta.get("rows"))
+meta["rows"] = int(len(recs))
+meta["scripts"] = {k: int(v) for k, v in recs["ans_script"].value_counts().items()}
+meta["eval_queries"] = int(qk.sum())
+meta["cleaning"] = "scripts/apply_filters.py: personal-status, weather and contact rules; contacts masked"
+meta_path.write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+print("meta.json updated:", meta["rows"], "rows")

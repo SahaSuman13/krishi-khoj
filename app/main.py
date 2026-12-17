@@ -5,6 +5,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import os
+
+# Interactive use: fail within seconds if the embedding service is down.
+os.environ.setdefault("PARAM_RETRIES", "3")
+os.environ.setdefault("PARAM_TIMEOUT", "20")
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,10 +43,10 @@ _CHECK = _re.compile("|".join(CHECK_MOLECULES), _re.IGNORECASE)
 def match_label(score: float) -> str:
     s = eng.settings
     if s.get("high_match") and score >= s["high_match"]:
-        return "High match"
+        return "Very close in meaning"
     if s.get("abstain_below") and score >= s["abstain_below"]:
-        return "Medium match"
-    return "Low match"
+        return "Close in meaning"
+    return "Weak"
 
 
 def card(hit, i: int, reader_script: str | None = None) -> None:
@@ -51,7 +56,7 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
         top[0].markdown(f"**{i}. {r['QueryText']}**")
         top[1].markdown(
             f"<div style='text-align:right'><b>{match_label(hit.score)}</b><br>"
-            f"<small>score {hit.score:.2f}</small></div>",
+            f"<small title='Cosine similarity of Param 2 vectors. It measures closeness in meaning, not correctness.'>similarity {hit.score:.2f}</small></div>",
             unsafe_allow_html=True,
         )
         st.write(r["KccAns"])
@@ -82,7 +87,7 @@ def card(hit, i: int, reader_script: str | None = None) -> None:
                 SCRIPT_NAMES.get(r["ans_script"], r["ans_script"])]
         line = " · ".join(m for m in meta if m)
         if hit.group_size > 1:
-            line += f" · **asked {hit.group_size} times** in our sample"
+            line += f" · **{hit.group_size} near-identical records** grouped in this search"
         st.caption(line)
         if st.button("More like this", key=f"mlt-{r['rid']}-{i}"):
             st.session_state["mlt"] = r["rid"]
@@ -115,6 +120,10 @@ with tab_search:
             st.warning("New questions need a Param 2 Embedding server. The event API closed after the event; "
                        "point PARAM_API_BASE at a self-hosted Param 2 server (see README) or pick an example above.")
             st.stop()
+        except RuntimeError as err:
+            st.error("The Param 2 Embedding service did not answer, so this new question could not be searched. "
+                     "Nothing was guessed. Try again, or pick an example above (served from stored vectors).")
+            st.stop()
         st.caption(
             f"Question script: {SCRIPT_NAMES.get(ans.query_script, ans.query_script)} · "
             f"{ans.latency_ms:.0f} ms · Param 2 calls for this question: {ans.model_calls}"
@@ -126,7 +135,7 @@ with tab_search:
             for col, fld, label in ((c1, "QueryType", "Route to: query type"), (c2, "Crop", "Likely crop")):
                 if fld in rt:
                     col.markdown(f"<small>{label}</small><br><b style='font-size:1.25rem'>{rt[fld][0]}</b><br>"
-                                 f"<small>{rt[fld][1]:.0%} of the 15 nearest records agree</small>",
+                                 f"<small>{rt[fld][1]:.0%} of the vote of the nearest past calls (a suggestion, not a diagnosis)</small>",
                                  unsafe_allow_html=True)
         if ans.result.abstained:
             st.info("No reliable past answer for this question. Best match score "

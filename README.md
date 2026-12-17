@@ -39,14 +39,14 @@ India's Kisan Call Centres have answered millions of farmer calls. Each call is 
 ## What it does
 
 1. Type a question in any script or mix: Punjabi, Marathi, Tamil, romanised Hindi, Hinglish, English.
-2. It shows the closest past expert answers across all scripts. Each comes with its crop, district, state, date, and how many times the same answer was given.
+2. It shows the closest past expert answers across all scripts. Each comes with its crop, district, state, date, and how many near-identical records were grouped with it.
 3. **Trust signals on every answer:**
-   - a High / Medium match label, from score bands measured on held-out data;
+   - a "very close / close in meaning" label with the raw similarity. These measure closeness in meaning, not correctness, and cards below the "no reliable answer" cut-off are never shown;
    - a note when the answer is five or more years old;
    - a warning when it names a pesticide whose registration must be checked before advising (monocrotophos, phorate, carbofuran and others);
    - a note when the original answer was very brief.
 4. If nothing in the archive is close enough, it says **"no reliable past answer"** instead of showing a weak match.
-5. **Route to:** a vote of the 15 nearest past calls suggests the query type (plant protection, nutrient management, schemes, etc.) and the likely crop.
+5. **Route to:** a vote of the nearest past calls (within your state and crop filters, and only when an answer is shown) suggests the query type (plant protection, nutrient management, schemes, etc.) and the likely crop.
 6. **What farmers ask:** a map of the 40 main topics in the archive, each named by a real record at its centre.
 
 7. **Read it in your script:** when a matched answer is in a script the reader may not know, the app shows the closest record written in the question's own script. It shows one only when that record has the same crop and query type and a similarity of at least 0.90. It is a separate real record, not a translation. In the 10 examples, 4 of the 31 answers in another script get one. When none qualifies, every record still carries its English call summary as a heading.
@@ -82,16 +82,18 @@ question ──▶ Param 2 (query + instruction) ──▶ dot product with ever
 
 - **Cleaning (rules only):** drop weather and market-price calls (their answers expire), personal PM-Kisan status records, and empty, "NA" or contact-only answers. Remove exact duplicates and mask phone numbers and emails.
 - **Search:** dot product of L2-normalised vectors, as the model card specifies. Questions carry the task instruction in the API's `instruction` field and documents carry none. BharatGen's launch blog says the instruction is "attended to but not pooled", so sending it as a field rather than pasting it into the text keeps the instruction words out of the question's vector. On our 300 real questions this measured slightly better (39.1% against 38.6%).
-- **Near-duplicate grouping:** answers whose vectors are almost identical (cosine ≥ 0.95) are shown once, with "asked N times".
-- **Offline mode:** `OFFLINE=1` serves everything from cached vectors, so the demo keeps working after the event API closes.
+- **Near-duplicate grouping:** answers whose vectors are almost identical (cosine ≥ 0.95) are shown once, with a count of the near-identical records grouped in that search. This counts within the search results, not across the whole archive.
+- **Offline mode:** `OFFLINE=1` answers the example and evaluation questions from stored vectors. A *new* question always needs a Param 2 server, and the app says so plainly instead of guessing.
+- **Fails fast:** in the app the API gets 3 tries with a 20-second timeout, then a clear error. Index builds wait out an overloaded API with longer retries.
+- **Record text:** each record is embedded as summary, crop and answer, cut at 800 characters. Only 17 of the 4,854 records (0.4%) are longer; the median is 140 characters.
 
 ## How well it works
 
-Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors. A result counts as relevant when it has the **same crop and the same query type** that KCC staff gave the question's own record. No index record is ever used as a test question.
+Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.run` from cached vectors. A result counts as a match when it has the **same crop and the same query type** that KCC staff gave the question's own record. **These are proxy label-match scores, not answer accuracy.** No agronomist has graded the answers. No index record is ever used as a test question.
 
 **1. Real questions** (300 held-out call summaries, phrased the way questions arrive):
 
-| | top-5 results that are relevant | at least one relevant in top 5 |
+| | top-5 results with matching labels (proxy) | at least one in top 5 |
 |---|---|---|
 | **Krishi Khoj (Param 2)** | **39.1%** | **62.0%** |
 | Keyword search (character n-gram TF-IDF) | 32.5% | 56.3% |
@@ -99,7 +101,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 
 **2. Indian-script questions** (520 held-out answers in 8 scripts, searched against 4,854 records):
 
-| | top-5 relevant | paired gain over TF-IDF (95% CI) |
+| | top-5 with matching labels (proxy) | paired gain over TF-IDF (95% CI) |
 |---|---|---|
 | **Krishi Khoj (Param 2)** | **21.3%** | **+4.4 points** (+2.7 to +6.2) |
 | Keyword search (TF-IDF) | 16.9% | |
@@ -107,7 +109,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 | Random | 3.1% | |
 
 **In plain words:**
-- **Gains over keyword search:** on real questions Param 2 finds 20% more relevant answers than the best keyword search, and on Indian-script questions 26% more. The paired 95% intervals for both gains stay above zero.
+- **Gains over keyword search:** on real questions Param 2 finds 20% more label-matching answers than the best keyword search, and on Indian-script questions 26% more. The paired 95% intervals for both gains stay above zero.
 - **Across scripts:** when an Indian-script question may match only English records, Param 2 scores 18.5% against 13.0% for keyword search.
 - **Same crop, different problem** (hard negatives): 54% against 14%.
 - **Mixed Hindi-English questions:** 72% against 52%.
@@ -120,6 +122,7 @@ Full report: [`reports/eval.md`](reports/eval.md), produced by `python -m eval.r
 - **Smaller vectors:** cutting them to 512 numbers costs 1.1 points and 256 costs 2.2. Param 2's Matryoshka vectors degrade gracefully.
 
 **Limits (read before trusting it):**
+- **The cut-off shares data with the test.** The "no reliable answer" cut-off is set on the first 90 of the 300 real questions. The ranking scores above do not use it, but its coverage figure is not from untouched data.
 - **No user study yet.** We have not tested Krishi Khoj with KCC advisors. The time saved and the workflow fit are hypotheses, not results.
 - **Relevance is a proxy.** "Same crop and query type" is an automatic label, not an agronomist's judgement of each answer.
 - **Similar is not identical.** A close match can describe a different cause, and local conditions (state, season, variety, soil) can change the right advice. The state and crop filters narrow this, but the advisor must still judge applicability.

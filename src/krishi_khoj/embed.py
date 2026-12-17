@@ -78,21 +78,25 @@ def _request(inputs: list[str], kind: Kind = "document") -> np.ndarray:
     if kind == "query" and QUERY_MODE == "field":
         body["instruction"] = QUERY_INSTRUCTION
     delay = 2.0
-    for attempt in range(40):  # the shared event API is often overloaded; wait it out
+    # Index builds wait out an overloaded shared API (40 tries); the app sets PARAM_RETRIES
+    # and PARAM_TIMEOUT low so an advisor gets a clear error in seconds, not minutes.
+    retries = int(os.environ.get("PARAM_RETRIES", "40"))
+    timeout = float(os.environ.get("PARAM_TIMEOUT", "180"))
+    for attempt in range(retries):
         try:
             r = httpx.post(
                 f"{base}/embeddings",
                 json=body,
                 headers={"Authorization": f"Bearer {key}"},
-                timeout=180,
+                timeout=timeout,
             )
         except httpx.TransportError:
             time.sleep(delay)
-            delay = min(delay * 2, 120)
+            delay = min(delay * 2, 120 if retries > 5 else 4)
             continue
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(delay)
-            delay = min(delay * 2, 120)
+            delay = min(delay * 2, 120 if retries > 5 else 4)
             continue
         if r.status_code != 200:
             raise RuntimeError(f"Param 2 API error {r.status_code}: {r.text[:300]}")
