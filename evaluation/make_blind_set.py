@@ -22,13 +22,20 @@ IDX = Path("data/index")
 rng = np.random.default_rng(2026)
 recs = pd.read_parquet(IDX / "records.parquet")
 vecs = load_vectors(IDX).astype(np.float32)
-qq = pd.read_parquet(IDX / "eval_questions.parquet")
-qq = qq[qq["QueryText"].str.len() >= 25].sample(40, random_state=2026).reset_index(drop=True)
+# 20 real questions from the locked test part (never the calibration part) and 3 native-script
+# questions per language (24), so the cross-script claim is graded too.
+real = pd.read_parquet(IDX / "eval_questions.parquet")
+real = real.iloc[int(0.3 * len(real)):]
+real = real[real["QueryText"].str.len() >= 25].sample(20, random_state=2026)
+nat = pd.read_csv(Path(__file__).with_name("native_questions.csv"), keep_default_na=False)
+nat = nat.groupby("lang", group_keys=False).apply(lambda g: g.sample(3, random_state=2026))
+qq = pd.DataFrame({"QueryText": list(real["QueryText"]) + list(nat["query"])}).reset_index(drop=True)
 qv = embed.embed_texts(qq["QueryText"].tolist(), "query")
 tf = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True).fit(recs["doc"])
 D = tf.transform(recs["doc"])
 T = (tf.transform(qq["QueryText"]) @ D.T).toarray()
 P = qv @ vecs.T
+# Grades: 2 = answers this exact problem, 1 = right crop and related, 0 = not useful.
 rows, key = [], []
 for i, q in qq.iterrows():
     items = {}
@@ -44,6 +51,8 @@ for i, q in qq.iterrows():
                      "result_answer": r["KccAns"][:400], "crop": r["Crop"], "state": r["StateName"],
                      "grade_0_1_2": ""})
         key.append({"item": item, "systems": "+".join(sorted(items[j]))})
-pd.DataFrame(rows).to_csv("evaluation/blind_set.csv", index=False, encoding="utf-8-sig")
-pd.DataFrame(key).to_csv("evaluation/blind_key.csv", index=False)
+Path("evaluation/blind").mkdir(exist_ok=True)
+pd.DataFrame(rows).to_csv("evaluation/blind/to_grade.csv", index=False, encoding="utf-8-sig")
+Path("evaluation/blind").mkdir(exist_ok=True)
+pd.DataFrame(key).to_csv("evaluation/blind/key_do_not_open_before_grading.csv", index=False)
 print(len(qq), "questions,", len(rows), "items to grade")
